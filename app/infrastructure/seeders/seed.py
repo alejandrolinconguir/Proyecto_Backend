@@ -7,8 +7,11 @@ from app.infrastructure.models import (
     ArriendoORM,
     CategoriaORM,
     ClienteORM,
+    UsuarioORM,
     VideojuegoORM,
 )
+from app.infrastructure.security.config import security_config
+from app.infrastructure.security.password_hasher import password_hasher
 
 
 def cargar_datos():
@@ -143,5 +146,44 @@ def cargar_datos():
     print("Arriendos: 2")
 
 
+def cargar_usuarios():
+    # Usuarios iniciales para poder probar el inicio de sesión.
+    # Se revisa cada correo por separado: si ya existe, no se modifica.
+    # La contraseña se guarda con el mismo hasher Argon2id que usa la API.
+    usuarios = (
+        (security_config.ADMIN_EMAIL, security_config.ADMIN_PASSWORD, True),
+        ("usuario@retrogames.test", "Usuario1234!", False),
+    )
+
+    creados = 0
+
+    with SessionLocal.begin() as db:
+        for email, password, es_admin in usuarios:
+            email = email.strip().lower()
+
+            existente = db.execute(
+                select(UsuarioORM).where(UsuarioORM.email == email)
+            ).scalar_one_or_none()
+
+            if existente is not None:
+                continue
+
+            db.add(
+                UsuarioORM(
+                    email=email,
+                    password_hash=password_hasher.hashear(password),
+                    activo=True,
+                    es_admin=es_admin,
+                )
+            )
+            creados += 1
+
+    if creados:
+        print(f"Carga de usuarios completada. Usuarios creados: {creados}")
+    else:
+        print("Los usuarios iniciales ya existen. No se creó ninguno.")
+
+
 if __name__ == "__main__":
     cargar_datos()
+    cargar_usuarios()
