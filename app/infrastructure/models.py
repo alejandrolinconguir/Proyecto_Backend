@@ -1,7 +1,9 @@
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     Column,
     Date,
+    DateTime,
     ForeignKey,
     Integer,
     String,
@@ -172,3 +174,63 @@ class ArriendoORM(Base):
             name="ck_arriendo_estado",
         ),
     )
+
+
+class UsuarioORM(Base):
+    __tablename__ = "usuarios"
+
+    id_usuario = Column(Integer, primary_key=True)
+    email = Column(String(254), nullable=False, unique=True, index=True)
+    password_hash = Column(String(255), nullable=False)
+    activo = Column(Boolean, nullable=False, default=True, server_default="true")
+    es_admin = Column(Boolean, nullable=False, default=False, server_default="false")
+    token_version = Column(Integer, nullable=False, default=1, server_default="1")
+    intentos_fallidos = Column(Integer, nullable=False, default=0, server_default="0")
+    bloqueado_hasta = Column(DateTime(timezone=True), nullable=True)
+
+    refresh_tokens = relationship(
+        "RefreshTokenORM",
+        back_populates="usuario",
+        cascade="all, delete-orphan",
+    )
+
+    tokens_recuperacion = relationship(
+        "TokenRecuperacionORM",
+        back_populates="usuario",
+        cascade="all, delete-orphan",
+    )
+
+
+class RefreshTokenORM(Base):
+    __tablename__ = "refresh_tokens"
+
+    id = Column(Integer, primary_key=True)
+    id_usuario = Column(
+        Integer,
+        ForeignKey("usuarios.id_usuario", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    token_hash = Column(String(64), nullable=False, unique=True, index=True)
+    familia_id = Column(String(64), nullable=False, index=True)
+    expira_en = Column(DateTime(timezone=True), nullable=False)
+    revocado_en = Column(DateTime(timezone=True), nullable=True)
+
+    usuario = relationship("UsuarioORM", back_populates="refresh_tokens")
+
+
+class TokenRecuperacionORM(Base):
+    __tablename__ = "tokens_recuperacion"
+
+    id = Column(Integer, primary_key=True)
+    id_usuario = Column(
+        Integer,
+        ForeignKey("usuarios.id_usuario", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    token_hash = Column(String(64), nullable=False, unique=True, index=True)
+    expira_en = Column(DateTime(timezone=True), nullable=False)
+    usado = Column(Boolean, nullable=False, default=False, server_default="false")
+
+    usuario = relationship("UsuarioORM", back_populates="tokens_recuperacion")

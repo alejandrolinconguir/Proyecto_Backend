@@ -83,3 +83,69 @@ class FechaDevolucionInvalidaError(SolicitudInvalidaError):
 
 class VideojuegoNoEncontradoEnArriendoError(NoEncontradoError):
     code = "VIDEOJUEGO_NO_ENCONTRADO"
+
+
+# Errores de Autenticación y Autorización
+class NoAutenticadoError(AppError):
+    status_code = 401
+    code = "NO_AUTENTICADO"
+
+
+class CredencialesInvalidasError(NoAutenticadoError):
+    code = "CREDENCIALES_INVALIDAS"
+
+    def __init__(self, message: str = "Credenciales incorrectas"):
+        super().__init__(message)
+
+
+class CuentaBloqueadaError(AppError):
+    status_code = 429
+    code = "CUENTA_BLOQUEADA"
+
+    def __init__(self, message: str = "Cuenta bloqueada temporalmente por múltiples intentos fallidos"):
+        super().__init__(message)
+
+
+class CuentaInactivaError(AppError):
+    status_code = 403
+    code = "CUENTA_INACTIVA"
+
+    def __init__(self, message: str = "La cuenta está inactiva o deshabilitada"):
+        super().__init__(message)
+
+
+class PermisoDenegadoError(AppError):
+    status_code = 403
+    code = "PERMISO_DENEGADO"
+
+    def __init__(self, message: str = "No posee permisos suficientes para realizar esta acción"):
+        super().__init__(message)
+
+
+class TokenInvalidoError(NoAutenticadoError):
+    code = "TOKEN_INVALIDO"
+
+    def __init__(self, message: str = "Token de autenticación inválido o expirado"):
+        super().__init__(message)
+
+
+class TokenExpiradoError(TokenInvalidoError):
+    code = "TOKEN_EXPIRADO"
+
+    def __init__(self, message: str = "El token de autenticación ha expirado"):
+        super().__init__(message)
+
+
+class CorreoYaRegistradoError(ConflictoError):
+    code = "CORREO_YA_REGISTRADO"
+
+    def __init__(self, correo: str):
+        super().__init__(f"Ya existe una cuenta registrada con el correo '{correo}'")
+
+
+class TokenRecuperacionInvalidoError(SolicitudInvalidaError):
+    code = "TOKEN_RECUPERACION_INVALIDO"
+
+    def __init__(self, message: str = "El token de recuperación no es válido o ya ha expirado"):
+        super().__init__(message)
+
