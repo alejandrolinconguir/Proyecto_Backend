@@ -1,0 +1,28 @@
+
+# Entorno virtual de Python
+venv/
+.venv/
+
+# Archivos de Python
+__pycache__/
+*.py[cod]
+
+# Git y configuración local
+.git/
+.env
+.env.*
+!.env.example
+
+# Editores
+.vscode/
+
+# Caché y resultados de pruebas
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Archivos locales que no necesita la imagen
+test_manual/
+Documentación.pdf
