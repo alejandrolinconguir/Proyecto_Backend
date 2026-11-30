@@ -19,7 +19,6 @@ def _formato_error(code: str, message: str, details: list | None = None) -> dict
 
 def registrar_manejadores_errores(app: FastAPI) -> None:
 
-
     @app.exception_handler(AppError)
     async def manejar_app_error(request: Request, exc: AppError):
         # Cubre 404 / 409 / 400 (y cualquier otra excepción de negocio
@@ -37,8 +36,7 @@ def registrar_manejadores_errores(app: FastAPI) -> None:
             status_code=409,
             content=_formato_error(
                 "CONFLICTO_INTEGRIDAD",
-                "La operación entra en conflicto con datos existentes "
-                "(valor duplicado o registros relacionados)",
+                "La operación entra en conflicto con datos existentes (valor duplicado o registros relacionados)",
             ),
         )
 

@@ -1,11 +1,10 @@
-from typing import Optional
 from app.domain.usuario import Usuario
 from app.infrastructure.models import UsuarioORM
 
 
 class UsuarioMapper:
     @staticmethod
-    def a_dominio(orm: Optional[UsuarioORM]) -> Optional[Usuario]:
+    def a_dominio(orm: UsuarioORM | None) -> Usuario | None:
         if orm is None:
             return None
         return Usuario(

@@ -21,9 +21,7 @@ def _a_dominio(fila: VideojuegoORM) -> Videojuego:
 # Se ordena por ID para que el listado siempre salga en el mismo orden
 # (la base de datos no garantiza orden si no se pide).
 def obtener_todos(db: Session) -> list[Videojuego]:
-    filas = db.scalars(
-        select(VideojuegoORM).order_by(VideojuegoORM.id_videojuego)
-    ).all()
+    filas = db.scalars(select(VideojuegoORM).order_by(VideojuegoORM.id_videojuego)).all()
     return [_a_dominio(fila) for fila in filas]
 
 

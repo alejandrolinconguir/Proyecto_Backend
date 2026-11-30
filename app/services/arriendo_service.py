@@ -1,19 +1,20 @@
 from sqlalchemy.orm import Session
 
+from app.core.errors import (
+    ArriendoNoEncontradoError,
+    ClienteNoEncontradoError,
+    ClienteTieneArriendoActivoError,
+    FechaDevolucionInvalidaError,
+    SolicitudInvalidaError,
+    VideojuegoNoDisponibleError,
+    VideojuegoNoEncontradoEnArriendoError,
+)
 from app.domain.arriendo import Arriendo
 from app.repositories import videojuego_repository
 from app.repositories.arriendo_repository import arriendo_repository
 from app.repositories.cliente_repository import obtener_por_id
 from app.schemas.arriendo import ArriendoUpdate
-from app.core.errors import (
-    ClienteNoEncontradoError,
-    ArriendoNoEncontradoError,
-    VideojuegoNoDisponibleError,
-    ClienteTieneArriendoActivoError,
-    FechaDevolucionInvalidaError,
-    VideojuegoNoEncontradoEnArriendoError,
-    SolicitudInvalidaError,
-)
+
 
 class ArriendoService:
     """Lógica de negocio de los arriendos."""
@@ -24,38 +25,27 @@ class ArriendoService:
     def obtener_arriendo(self, db: Session, id_arriendo: int) -> Arriendo:
         arriendo = arriendo_repository.buscar_por_id(db, id_arriendo)
         if arriendo is None:
-            raise ArriendoNoEncontradoError(
-                "No existe un arriendo con el ID solicitado"
-            )
+            raise ArriendoNoEncontradoError("No existe un arriendo con el ID solicitado")
         return arriendo
 
     def crear_arriendo(self, db: Session, datos) -> Arriendo:
         # Relación: el videojuego debe existir.
         videojuego = videojuego_repository.obtener_por_id(db, datos.id_videojuego)
         if videojuego is None:
-            raise VideojuegoNoEncontradoEnArriendoError(
-                "No existe un videojuego con el ID indicado"
-            )
+            raise VideojuegoNoEncontradoEnArriendoError("No existe un videojuego con el ID indicado")
         # Relación: el cliente debe existir.
         cliente = obtener_por_id(db, datos.id_cliente)
         if cliente is None:
             raise ClienteNoEncontradoError(datos.id_cliente)
 
-
         # REGLA 1: solo se puede arrendar un videojuego disponible.
         if not videojuego.esta_disponible():
-            raise VideojuegoNoDisponibleError(
-                "El videojuego no está disponible para arriendo"
-            )
+            raise VideojuegoNoDisponibleError("El videojuego no está disponible para arriendo")
 
         # REGLA 2: un cliente no puede tener dos arriendos activos.
-        arriendo_activo = arriendo_repository.buscar_activo_por_cliente(
-            db, datos.id_cliente
-        )
+        arriendo_activo = arriendo_repository.buscar_activo_por_cliente(db, datos.id_cliente)
         if arriendo_activo is not None:
-            raise ClienteTieneArriendoActivoError(
-                "El cliente ya tiene un arriendo activo"
-            )
+            raise ClienteTieneArriendoActivoError("El cliente ya tiene un arriendo activo")
 
         # REGLA 3: la validación de fechas ya ocurre en ArriendoCreate
         # y nuevamente en el dominio Arriendo como invariante.
@@ -78,29 +68,21 @@ class ArriendoService:
         db.commit()
         return arriendo_creado
 
-    def actualizar_arriendo(
-        self, db: Session, id_arriendo: int, datos: ArriendoUpdate
-    ) -> Arriendo:
+    def actualizar_arriendo(self, db: Session, id_arriendo: int, datos: ArriendoUpdate) -> Arriendo:
         arriendo = self.obtener_arriendo(db, id_arriendo)
         videojuego = videojuego_repository.obtener_por_id(db, arriendo.id_videojuego)
 
         if videojuego is None:
-            raise VideojuegoNoEncontradoEnArriendoError(
-                "No existe el videojuego asociado al arriendo"
-            )
+            raise VideojuegoNoEncontradoEnArriendoError("No existe el videojuego asociado al arriendo")
 
         nueva_fecha_devolucion = (
-            datos.fecha_devolucion
-            if datos.fecha_devolucion is not None
-            else arriendo.fecha_devolucion
+            datos.fecha_devolucion if datos.fecha_devolucion is not None else arriendo.fecha_devolucion
         )
         nuevo_estado = datos.estado if datos.estado is not None else arriendo.estado
 
         # REGLA 3 también se mantiene al actualizar la fecha.
         if nueva_fecha_devolucion < arriendo.fecha_arriendo:
-            raise FechaDevolucionInvalidaError(
-                "La fecha de devolución no puede ser anterior a la fecha de arriendo"
-            )
+            raise FechaDevolucionInvalidaError("La fecha de devolución no puede ser anterior a la fecha de arriendo")
 
         # Si se marca como devuelto, se libera el videojuego.
         if nuevo_estado == "Devuelto" and arriendo.estado == "Activo":

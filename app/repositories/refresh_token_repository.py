@@ -1,11 +1,14 @@
-from datetime import datetime, timezone
-from typing import Optional
+from datetime import UTC, datetime
+
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.domain.refresh_token import RefreshToken
 from app.domain.token_recuperacion import TokenRecuperacion
-from app.infrastructure.mappers.refresh_token_mapper import RefreshTokenMapper, TokenRecuperacionMapper
+from app.infrastructure.mappers.refresh_token_mapper import (
+    RefreshTokenMapper,
+    TokenRecuperacionMapper,
+)
 from app.infrastructure.models import RefreshTokenORM, TokenRecuperacionORM
 
 
@@ -24,45 +27,59 @@ class RefreshTokenRepository:
         self._db.flush()
         return RefreshTokenMapper.a_dominio(orm)
 
-    def obtener_por_hash(self, token_hash: str) -> Optional[RefreshToken]:
+    def obtener_por_hash(self, token_hash: str) -> RefreshToken | None:
         stmt = select(RefreshTokenORM).where(RefreshTokenORM.token_hash == token_hash)
         orm = self._db.scalars(stmt).first()
         return RefreshTokenMapper.a_dominio(orm)
 
-    def revocar_por_hash(self, token_hash: str, ahora: Optional[datetime] = None) -> None:
+    def revocar_por_hash(self, token_hash: str, ahora: datetime | None = None) -> None:
         if ahora is None:
-            ahora = datetime.now(timezone.utc)
+            ahora = datetime.now(UTC)
         stmt = (
             update(RefreshTokenORM)
-            .where(RefreshTokenORM.token_hash == token_hash, RefreshTokenORM.revocado_en.is_(None))
+            .where(
+                RefreshTokenORM.token_hash == token_hash,
+                RefreshTokenORM.revocado_en.is_(None),
+            )
             .values(revocado_en=ahora)
         )
         self._db.execute(stmt)
         self._db.flush()
 
-    def revocar_familia(self, familia_id: str, ahora: Optional[datetime] = None) -> None:
+    def revocar_familia(self, familia_id: str, ahora: datetime | None = None) -> None:
         if ahora is None:
-            ahora = datetime.now(timezone.utc)
+            ahora = datetime.now(UTC)
         stmt = (
             update(RefreshTokenORM)
-            .where(RefreshTokenORM.familia_id == familia_id, RefreshTokenORM.revocado_en.is_(None))
+            .where(
+                RefreshTokenORM.familia_id == familia_id,
+                RefreshTokenORM.revocado_en.is_(None),
+            )
             .values(revocado_en=ahora)
         )
         self._db.execute(stmt)
         self._db.flush()
 
-    def revocar_todos_de_usuario(self, usuario_id: int, ahora: Optional[datetime] = None) -> None:
+    def revocar_todos_de_usuario(self, usuario_id: int, ahora: datetime | None = None) -> None:
         if ahora is None:
-            ahora = datetime.now(timezone.utc)
+            ahora = datetime.now(UTC)
         stmt = (
             update(RefreshTokenORM)
-            .where(RefreshTokenORM.id_usuario == usuario_id, RefreshTokenORM.revocado_en.is_(None))
+            .where(
+                RefreshTokenORM.id_usuario == usuario_id,
+                RefreshTokenORM.revocado_en.is_(None),
+            )
             .values(revocado_en=ahora)
         )
         self._db.execute(stmt)
         self._db.flush()
 
-    def rotar(self, token_anterior_hash: str, nuevo_token: RefreshToken, ahora: Optional[datetime] = None) -> RefreshToken:
+    def rotar(
+        self,
+        token_anterior_hash: str,
+        nuevo_token: RefreshToken,
+        ahora: datetime | None = None,
+    ) -> RefreshToken:
         """
         Rotación en una sola operación/transacción:
         Revoca el token anterior e inserta el nuevo conservando la familia.
@@ -77,16 +94,12 @@ class RefreshTokenRepository:
         self._db.flush()
         return TokenRecuperacionMapper.a_dominio(orm)
 
-    def obtener_token_recuperacion_por_hash(self, token_hash: str) -> Optional[TokenRecuperacion]:
+    def obtener_token_recuperacion_por_hash(self, token_hash: str) -> TokenRecuperacion | None:
         stmt = select(TokenRecuperacionORM).where(TokenRecuperacionORM.token_hash == token_hash)
         orm = self._db.scalars(stmt).first()
         return TokenRecuperacionMapper.a_dominio(orm)
 
     def marcar_token_recuperacion_usado(self, token_hash: str) -> None:
-        stmt = (
-            update(TokenRecuperacionORM)
-            .where(TokenRecuperacionORM.token_hash == token_hash)
-            .values(usado=True)
-        )
+        stmt = update(TokenRecuperacionORM).where(TokenRecuperacionORM.token_hash == token_hash).values(usado=True)
         self._db.execute(stmt)
         self._db.flush()

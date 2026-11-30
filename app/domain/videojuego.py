@@ -14,6 +14,7 @@ class Videojuego:
 
     Relación: cada Videojuego pertenece a una Categoria (id_categoria).
     """
+
     id_videojuego: int
     titulo: str
     plataforma: str
@@ -25,9 +26,7 @@ class Videojuego:
         # Reglas de coherencia del propio dominio: invariantes que la
         # entidad SIEMPRE debe cumplir, sin importar quién la cree.
         if self.estado not in ESTADOS_VIDEOJUEGO:
-            raise ValueError(
-                f"Estado inválido. Debe ser uno de: {', '.join(sorted(ESTADOS_VIDEOJUEGO))}"
-            )
+            raise ValueError(f"Estado inválido. Debe ser uno de: {', '.join(sorted(ESTADOS_VIDEOJUEGO))}")
         if not self.titulo.strip():
             raise ValueError("El título no puede estar vacío")
 
@@ -38,9 +37,7 @@ class Videojuego:
     def marcar_arrendado(self) -> None:
         """Cambia el estado al concretar un arriendo (regla de negocio 1 del MER)."""
         if not self.esta_disponible():
-            raise ValueError(
-                f"No se puede arrendar: el videojuego está '{self.estado}'"
-            )
+            raise ValueError(f"No se puede arrendar: el videojuego está '{self.estado}'")
         self.estado = "Arrendado"
 
     def marcar_disponible(self) -> None:

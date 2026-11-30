@@ -5,7 +5,6 @@ from dotenv import load_dotenv
 from sqlalchemy import URL, create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
-
 # Busca el archivo .env en la raíz del proyecto.
 RAIZ_PROYECTO = Path(__file__).resolve().parents[2]
 load_dotenv(RAIZ_PROYECTO / ".env")
@@ -20,9 +19,7 @@ VARIABLES_REQUERIDAS = (
 
 for variable in VARIABLES_REQUERIDAS:
     if not os.getenv(variable):
-        raise RuntimeError(
-            f"Falta configurar {variable} en el archivo .env"
-        )
+        raise RuntimeError(f"Falta configurar {variable} en el archivo .env")
 
 
 # Construye la dirección para conectarnos a PostgreSQL.

@@ -1,25 +1,22 @@
-from typing import Optional
-
 from sqlalchemy.orm import Session
 
-from app.domain.categoria import Categoria
-from app.schemas.categoria import CategoriaCreate, CategoriaUpdate
-from app.repositories.categoria_repository import categoria_repository
 from app.core.errors import (
-    CategoriaYaExisteError,
     CategoriaNoEncontradaError,
+    CategoriaYaExisteError,
     ParametroInvalidoError,
 )
+from app.domain.categoria import Categoria
+from app.repositories.categoria_repository import categoria_repository
+from app.schemas.categoria import CategoriaCreate, CategoriaUpdate
 
 CAMPOS_ORDENABLES = {"id_categoria", "nombre", "edad_minima", "estado"}
-class CategoriaService:
 
+
+class CategoriaService:
     def crear_categoria(self, db: Session, datos: CategoriaCreate) -> Categoria:
         existente = categoria_repository.buscar_por_nombre(db, datos.nombre)
         if existente is not None:
-            raise CategoriaYaExisteError(
-                f"Ya existe una categoría con el nombre '{datos.nombre}'"
-            )
+            raise CategoriaYaExisteError(f"Ya existe una categoría con el nombre '{datos.nombre}'")
 
         nueva_categoria = Categoria(
             id_categoria=0,
@@ -37,7 +34,7 @@ class CategoriaService:
     def listar_categorias_paginadas(
         self,
         db: Session,
-        estado: Optional[str] = None,
+        estado: str | None = None,
         ordenar_por: str = "id_categoria",
         direccion: str = "asc",
         pagina: int = 1,
@@ -46,9 +43,7 @@ class CategoriaService:
         if direccion not in ("asc", "desc"):
             raise ParametroInvalidoError("direccion debe ser 'asc' o 'desc'")
         if ordenar_por not in CAMPOS_ORDENABLES:
-            raise ParametroInvalidoError(
-                f"ordenar_por debe ser uno de: {', '.join(sorted(CAMPOS_ORDENABLES))}"
-            )
+            raise ParametroInvalidoError(f"ordenar_por debe ser uno de: {', '.join(sorted(CAMPOS_ORDENABLES))}")
         if pagina < 1:
             raise ParametroInvalidoError("pagina debe ser mayor o igual a 1")
         if not (1 <= limite <= 100):
@@ -60,9 +55,7 @@ class CategoriaService:
             categorias = [c for c in categorias if c.estado == estado]
 
         reverso = direccion == "desc"
-        categorias = sorted(
-            categorias, key=lambda c: getattr(c, ordenar_por), reverse=reverso
-        )
+        categorias = sorted(categorias, key=lambda c: getattr(c, ordenar_por), reverse=reverso)
 
         total = len(categorias)
         inicio = (pagina - 1) * limite
@@ -90,9 +83,7 @@ class CategoriaService:
         if datos.nombre is not None and datos.nombre != categoria.nombre:
             existente = categoria_repository.buscar_por_nombre(db, datos.nombre)
             if existente is not None:
-                raise CategoriaYaExisteError(
-                    f"Ya existe una categoría con el nombre '{datos.nombre}'"
-                )
+                raise CategoriaYaExisteError(f"Ya existe una categoría con el nombre '{datos.nombre}'")
             categoria.nombre = datos.nombre
 
         if datos.descripcion is not None:

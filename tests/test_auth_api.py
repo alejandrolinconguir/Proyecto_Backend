@@ -1,17 +1,12 @@
 import unittest
+
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
 from app.infrastructure.database import Base, get_db
-from app.infrastructure.models import (
-    UsuarioORM,
-    RefreshTokenORM,
-    TokenRecuperacionORM,
-)
 from app.main import app
-from app.services.auth_service import AuthService
 
 
 class TestAuthAPI(unittest.TestCase):

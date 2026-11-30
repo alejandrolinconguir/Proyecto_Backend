@@ -1,6 +1,7 @@
 import uuid
-from datetime import datetime, timedelta, timezone
-from typing import Any, Dict
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
 import jwt
 
 from app.core.errors import TokenExpiradoError, TokenInvalidoError
@@ -13,7 +14,11 @@ class JwtService:
     Utiliza algoritmo simétrico HS256 con validación estricta de claims.
     """
 
-    def __init__(self, secret: str = security_config.JWT_SECRET, algorithm: str = security_config.JWT_ALGORITHM):
+    def __init__(
+        self,
+        secret: str = security_config.JWT_SECRET,
+        algorithm: str = security_config.JWT_ALGORITHM,
+    ):
         self._secret = secret
         self._algorithm = algorithm
 
@@ -25,7 +30,7 @@ class JwtService:
         token_version: int,
         duracion_minutos: int = security_config.ACCESS_TOKEN_MINUTOS,
     ) -> str:
-        ahora = datetime.now(timezone.utc)
+        ahora = datetime.now(UTC)
         expiracion = ahora + timedelta(minutes=duracion_minutos)
 
         payload = {
@@ -41,7 +46,7 @@ class JwtService:
         token = jwt.encode(payload, self._secret, algorithm=self._algorithm)
         return token
 
-    def decodificar_token(self, token: str) -> Dict[str, Any]:
+    def decodificar_token(self, token: str) -> dict[str, Any]:
         try:
             payload = jwt.decode(
                 token,
@@ -53,7 +58,7 @@ class JwtService:
         except jwt.ExpiredSignatureError:
             raise TokenExpiradoError("El token de acceso ha expirado")
         except jwt.InvalidTokenError as exc:
-            raise TokenInvalidoError(f"Token no válido: {str(exc)}")
+            raise TokenInvalidoError(f"Token no válido: {exc!s}")
 
 
 jwt_service = JwtService()

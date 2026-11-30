@@ -1,5 +1,3 @@
-from typing import Optional
-
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -35,20 +33,16 @@ class ArriendoRepository:
         return arriendo
 
     def listar(self, db: Session) -> list[Arriendo]:
-        filas = db.scalars(
-            select(ArriendoORM).order_by(ArriendoORM.id_arriendo)
-        ).all()
+        filas = db.scalars(select(ArriendoORM).order_by(ArriendoORM.id_arriendo)).all()
         return [_a_dominio(fila) for fila in filas]
 
-    def buscar_por_id(self, db: Session, id_arriendo: int) -> Optional[Arriendo]:
+    def buscar_por_id(self, db: Session, id_arriendo: int) -> Arriendo | None:
         fila = db.get(ArriendoORM, id_arriendo)
         if fila is None:
             return None
         return _a_dominio(fila)
 
-    def buscar_activo_por_cliente(
-        self, db: Session, id_cliente: int
-    ) -> Optional[Arriendo]:
+    def buscar_activo_por_cliente(self, db: Session, id_cliente: int) -> Arriendo | None:
         fila = db.scalars(
             select(ArriendoORM).where(
                 ArriendoORM.id_cliente == id_cliente,
@@ -59,7 +53,7 @@ class ArriendoRepository:
             return None
         return _a_dominio(fila)
 
-    def actualizar(self, db: Session, arriendo: Arriendo) -> Optional[Arriendo]:
+    def actualizar(self, db: Session, arriendo: Arriendo) -> Arriendo | None:
         fila = db.get(ArriendoORM, arriendo.id_arriendo)
         if fila is None:
             return None
@@ -69,7 +63,7 @@ class ArriendoRepository:
         db.flush()
         return arriendo
 
-    def eliminar(self, db: Session, id_arriendo: int) -> Optional[Arriendo]:
+    def eliminar(self, db: Session, id_arriendo: int) -> Arriendo | None:
         fila = db.get(ArriendoORM, id_arriendo)
         if fila is None:
             return None

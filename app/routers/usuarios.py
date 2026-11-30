@@ -1,4 +1,3 @@
-from typing import Optional
 from fastapi import APIRouter, Depends, Query
 
 from app.domain.usuario import Usuario
@@ -15,7 +14,7 @@ router = APIRouter(prefix="/usuarios", tags=["Gestión de Usuarios (Admin)"])
     summary="Listar usuarios registrados (Solo Administradores)",
 )
 def listar_usuarios(
-    activo: Optional[bool] = Query(None, description="Filtrar por estado activo/inactivo"),
+    activo: bool | None = Query(None, description="Filtrar por estado activo/inactivo"),
     _: Usuario = Depends(get_admin_actual),
     usuario_service: UsuarioService = Depends(get_usuario_service),
 ):

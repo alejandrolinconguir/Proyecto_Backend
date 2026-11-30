@@ -1,4 +1,3 @@
-from typing import Optional
 from sqlalchemy.orm import Session
 
 from app.core.errors import NoEncontradoError, PermisoDenegadoError
@@ -15,7 +14,7 @@ class UsuarioService:
         self._db = db
         self._repo = UsuarioRepository(db)
 
-    def listar(self, activo: Optional[bool] = None) -> list[Usuario]:
+    def listar(self, activo: bool | None = None) -> list[Usuario]:
         return self._repo.listar(activo=activo)
 
     def obtener_por_id(self, id_usuario: int) -> Usuario:

@@ -1,22 +1,17 @@
-from typing import Optional
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.infrastructure.database import get_db
 from app.schemas.categoria import (
     CategoriaCreate,
-    CategoriaUpdate,
-    CategoriaResponse,
     CategoriaPaginadaResponse,
+    CategoriaResponse,
+    CategoriaUpdate,
 )
 from app.schemas.error import respuestas_error
 from app.services.categoria_service import categoria_service
 
-
-router = APIRouter(
-    prefix="/categorias",
-    tags=["Categorias"]
-)
+router = APIRouter(prefix="/categorias", tags=["Categorias"])
 
 
 @router.get(
@@ -25,7 +20,7 @@ router = APIRouter(
     responses=respuestas_error(400, 422),
 )
 def obtener_categorias(
-    estado: Optional[str] = None,
+    estado: str | None = None,
     ordenar_por: str = "id_categoria",
     direccion: str = "asc",
     pagina: int = 1,

@@ -10,6 +10,7 @@ class Cliente:
 
     Relación: un Cliente puede realizar muchos Arriendos (1..N).
     """
+
     id_cliente: int
     nombre: str
     apellido: str
@@ -25,9 +26,7 @@ class Cliente:
         if "@" not in self.correo:
             raise ValueError("El correo no tiene un formato válido")
         if self.estado not in ESTADOS_CLIENTE:
-            raise ValueError(
-                f"Estado inválido. Debe ser uno de: {', '.join(sorted(ESTADOS_CLIENTE))}"
-            )
+            raise ValueError(f"Estado inválido. Debe ser uno de: {', '.join(sorted(ESTADOS_CLIENTE))}")
 
     def esta_activo(self) -> bool:
         return self.estado == "Activo"

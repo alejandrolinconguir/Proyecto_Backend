@@ -1,5 +1,3 @@
-from typing import Optional
-
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -38,24 +36,20 @@ class CategoriaRepository:
         return categoria
 
     def listar(self, db: Session) -> list[Categoria]:
-        filas = db.scalars(
-            select(CategoriaORM).order_by(CategoriaORM.id_categoria)
-        ).all()
+        filas = db.scalars(select(CategoriaORM).order_by(CategoriaORM.id_categoria)).all()
         return [_a_dominio(fila) for fila in filas]
 
-    def buscar_por_id(self, db: Session, id_categoria: int) -> Optional[Categoria]:
+    def buscar_por_id(self, db: Session, id_categoria: int) -> Categoria | None:
         fila = db.get(CategoriaORM, id_categoria)
         if fila is None:
             return None
         return _a_dominio(fila)
 
-    def buscar_por_nombre(self, db: Session, nombre: str) -> Optional[Categoria]:
+    def buscar_por_nombre(self, db: Session, nombre: str) -> Categoria | None:
         """Usado por el service para verificar duplicados (case-insensitive)."""
         nombre_normalizado = nombre.strip().lower()
         fila = db.scalars(
-            select(CategoriaORM).where(
-                func.lower(func.trim(CategoriaORM.nombre)) == nombre_normalizado
-            )
+            select(CategoriaORM).where(func.lower(func.trim(CategoriaORM.nombre)) == nombre_normalizado)
         ).first()
         if fila is None:
             return None
