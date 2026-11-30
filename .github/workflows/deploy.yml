@@ -28,8 +28,8 @@ jobs:
       - name: Redeploy de la API en Kubero
         run: |
           if [[ "$KUBERO_PIPELINE" == CAMBIAR* || "$KUBERO_APP" == CAMBIAR* ]]; then
-            echo "Falta configurar KUBERO_PIPELINE y KUBERO_APP en deploy.yml"
-            exit 1
+            echo "::warning::Deploy omitido: falta configurar KUBERO_PIPELINE y KUBERO_APP en deploy.yml"
+            exit 0
           fi
 
           codigo=$(curl -s -o /dev/null -w "%{http_code}" -X GET \
