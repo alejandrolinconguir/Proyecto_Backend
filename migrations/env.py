@@ -5,7 +5,6 @@ from alembic import context
 from app.infrastructure.database import engine
 from app.infrastructure.models import Base
 
-
 # Lee la configuración de Alembic.
 config = context.config
 
