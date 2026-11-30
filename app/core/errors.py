@@ -147,3 +147,11 @@ class TokenRecuperacionInvalidoError(SolicitudInvalidaError):
 
     def __init__(self, message: str = "El token de recuperación no es válido o ya ha expirado"):
         super().__init__(message)
+
+
+class DemasiadasSolicitudesError(AppError):
+    status_code = 429
+    code = "DEMASIADAS_SOLICITUDES"
+
+    def __init__(self, message: str = "Demasiadas solicitudes. Intente nuevamente más tarde."):
+        super().__init__(message)

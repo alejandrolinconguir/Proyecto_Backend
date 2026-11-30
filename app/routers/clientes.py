@@ -2,11 +2,18 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from app.infrastructure.database import get_db
+from app.routers.dependencies import get_usuario_actual
 from app.schemas.cliente import ClienteCreate, ClienteResponse, ClienteUpdate
 from app.schemas.error import respuestas_error
 from app.services import cliente_service
 
-router = APIRouter(prefix="/clientes", tags=["Clientes"])
+# Los clientes contienen datos personales: todo el recurso exige sesión iniciada.
+router = APIRouter(
+    prefix="/clientes",
+    tags=["Clientes"],
+    dependencies=[Depends(get_usuario_actual)],
+    responses=respuestas_error(401),
+)
 
 
 @router.get("/", response_model=list[ClienteResponse])

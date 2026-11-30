@@ -100,7 +100,7 @@ def test_integracion_recuperacion_y_restablecimiento_uso_unico(db_session):
     # Correo inexistente retorna None sin fallar (anti-enumeración)
     assert servicio.solicitar_recuperacion("noexiste@retrogames.cl") is None
 
-    # Correo real genera token opaco persistido como hash en BD
+    # Correo real genera un JWT firmado de recuperación (su jti se persiste hasheado en BD)
     token_rec = servicio.solicitar_recuperacion("recuperar@retrogames.cl")
     assert token_rec is not None
 
@@ -118,6 +118,30 @@ def test_integracion_recuperacion_y_restablecimiento_uso_unico(db_session):
     # Nueva contraseña funciona
     access, _, _ = servicio.iniciar_sesion("recuperar@retrogames.cl", "ClaveNueva2026!")
     assert access is not None
+
+
+@pytest.mark.integration
+def test_integracion_restablecer_rechaza_token_de_otro_proposito_o_manipulado(db_session):
+    servicio = AuthService(db_session)
+    servicio.registrar("proposito@retrogames.cl", "ClaveAntigua123!")
+    access, _, _ = servicio.iniciar_sesion("proposito@retrogames.cl", "ClaveAntigua123!")
+
+    # Un access token válido NO sirve para restablecer contraseña
+    with pytest.raises(TokenRecuperacionInvalidoError):
+        servicio.restablecer_password(access, "ClaveNueva2026!")
+
+    # Token de recuperación con firma alterada es rechazado
+    token_rec = servicio.solicitar_recuperacion("proposito@retrogames.cl")
+    with pytest.raises(TokenRecuperacionInvalidoError):
+        servicio.restablecer_password(token_rec[:-4] + "XXXX", "ClaveNueva2026!")
+
+    # Token con firma válida pero sin registro en BD (ficticio) es rechazado
+    with pytest.raises(TokenRecuperacionInvalidoError):
+        servicio.restablecer_password(servicio.emitir_token_recuperacion_ficticio(), "ClaveNueva2026!")
+
+    # La contraseña original sigue vigente
+    acceso, _, _ = servicio.iniciar_sesion("proposito@retrogames.cl", "ClaveAntigua123!")
+    assert acceso is not None
 
 
 @pytest.mark.integration

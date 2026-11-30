@@ -1,10 +1,14 @@
+import logging
+
 from fastapi import APIRouter, Cookie, Depends, Response, status
 
 from app.domain.usuario import Usuario
+from app.infrastructure.security.config import security_config
 from app.infrastructure.security.cookies import (
     borrar_cookie_refresh,
     poner_cookie_refresh,
 )
+from app.infrastructure.security.rate_limiter import verificar_limite_recuperacion
 from app.routers.dependencies import get_auth_service, get_usuario_actual
 from app.schemas.auth import (
     LoginDTO,
@@ -15,7 +19,10 @@ from app.schemas.auth import (
     TokenResponseDTO,
     UsuarioResponseDTO,
 )
+from app.schemas.error import respuestas_error
 from app.services.auth_service import AuthService
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/auth", tags=["Autenticación"])
 
@@ -118,17 +125,26 @@ def consultar_me(
 @router.post(
     "/recuperar-password",
     response_model=MensajeResponseDTO,
-    summary="Solicitar enlace o token para restablecer contraseña",
+    summary="Solicitar token para restablecer contraseña",
+    responses=respuestas_error(422, 429),
 )
 def recuperar_password(
     datos: SolicitarRecuperacionDTO,
     auth_service: AuthService = Depends(get_auth_service),
 ):
-    token_opaco = auth_service.solicitar_recuperacion(datos.email)
+    # El límite cuenta toda solicitud (exista o no la cuenta) para no revelar si el correo está registrado.
+    verificar_limite_recuperacion(datos.email)
+
+    token = auth_service.solicitar_recuperacion(datos.email)
+
     detalles = None
-    if token_opaco:
-        # En ambiente universitario/desarrollo retornamos el token en detalles para pruebas
-        detalles = {"token_recuperacion_dev": token_opaco}
+    if security_config.RECUPERACION_EXPONER_TOKEN:
+        # Solo desarrollo/demostración (sustituye al correo). Si la cuenta no existe se devuelve un
+        # token ficticio inutilizable, así la respuesta es indistinguible de la de una cuenta real.
+        detalles = {"token_recuperacion_dev": token or auth_service.emitir_token_recuperacion_ficticio()}
+    elif token:
+        # Simulación de envío de correo: el token queda en el log del servidor, nunca en la respuesta HTTP.
+        logger.warning("[SIMULACION DE CORREO] Token de recuperación para %s: %s", datos.email, token)
 
     return MensajeResponseDTO(
         mensaje="Si el correo ingresado se encuentra registrado, se han generado las instrucciones de recuperación.",
@@ -139,7 +155,8 @@ def recuperar_password(
 @router.post(
     "/restablecer-password",
     response_model=MensajeResponseDTO,
-    summary="Restablecer contraseña mediante token uniuso",
+    summary="Restablecer contraseña mediante JWT de recuperación de un solo uso",
+    responses=respuestas_error(400, 422),
 )
 def restablecer_password(
     datos: RestablecerPasswordDTO,
@@ -147,7 +164,7 @@ def restablecer_password(
     auth_service: AuthService = Depends(get_auth_service),
 ):
     auth_service.restablecer_password(
-        token_opaco=datos.token,
+        token=datos.token,
         nueva_password=datos.nueva_password,
     )
     borrar_cookie_refresh(response)

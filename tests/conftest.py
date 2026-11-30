@@ -6,6 +6,11 @@ os.environ.setdefault("POSTGRES_PASSWORD", "postgres")
 os.environ.setdefault("POSTGRES_HOST", "localhost")
 os.environ.setdefault("POSTGRES_PORT", "5433")
 os.environ.setdefault("POSTGRES_DB", "retrogames_test")
+# Secretos obligatorios de seguridad: solo valores de prueba, nunca de un sistema real.
+os.environ.setdefault("JWT_SECRET", "clave_secreta_pruebas_retrogames_suficientemente_larga_123456")
+os.environ.setdefault("ADMIN_PASSWORD", "AdminPruebas12345!")
+# Los tests de recuperación leen el token desde la respuesta (sustituye al correo).
+os.environ["RECUPERACION_EXPONER_TOKEN"] = "true"
 
 import pytest
 from fastapi.testclient import TestClient
@@ -16,6 +21,7 @@ from app.domain.usuario import Usuario
 from app.infrastructure.database import Base, get_db
 from app.infrastructure.security.jwt_service import jwt_service
 from app.infrastructure.security.password_hasher import password_hasher
+from app.infrastructure.security.rate_limiter import limitador_recuperacion
 from app.main import app
 from app.repositories.usuario_repository import UsuarioRepository
 
@@ -26,6 +32,14 @@ TEST_DATABASE_URL = os.getenv(
 
 engine_test = create_engine(TEST_DATABASE_URL)
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine_test)
+
+
+@pytest.fixture(autouse=True)
+def reiniciar_limitador_recuperacion():
+    """El limitador vive en memoria: se vacía para que ningún test dependa de otro."""
+    limitador_recuperacion.reiniciar()
+    yield
+    limitador_recuperacion.reiniciar()
 
 
 @pytest.fixture(scope="session")
