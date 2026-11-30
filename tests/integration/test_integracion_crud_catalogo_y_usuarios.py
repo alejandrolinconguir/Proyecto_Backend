@@ -224,7 +224,7 @@ def test_crud_videojuegos_y_flujo_arriendos_http(client, auth_headers_admin):
     assert client.get(f"/arriendos/{arr_id}", headers=auth_headers_admin).status_code == 200
 
     # Devolver arriendo y eliminar registros
-    res_dev = client.put(
+    res_dev = client.patch(
         f"/arriendos/{arr_id}",
         json={"estado": "Devuelto"},
         headers=auth_headers_admin,

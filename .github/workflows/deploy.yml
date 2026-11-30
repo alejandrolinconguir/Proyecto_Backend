@@ -1,0 +1,45 @@
+name: Deploy to Kubero
+
+# Se ejecuta solo cuando el workflow "CI - RetroGames API" termino en un push
+# a main. Como ese workflow incluye lint, formato, pruebas y la construccion
+# de la imagen, aqui solo llega una revision que ya supero todos los controles.
+on:
+  workflow_run:
+    workflows: ["CI - RetroGames API"]
+    types:
+      - completed
+    branches:
+      - main
+
+jobs:
+  deploy-kubero:
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
+    runs-on: ubuntu-latest
+
+    env:
+      KUBERO_URL: https://kubero.inf.uct.cl
+      # CAMBIAR: nombres reales de tu pipeline, fase y app en Kubero.
+      KUBERO_PIPELINE: CAMBIAR_PIPELINE
+      KUBERO_PHASE: production
+      KUBERO_APP: CAMBIAR_APP
+      KUBERO_TOKEN: ${{ secrets.KUBERO_TOKEN }}
+
+    steps:
+      - name: Redeploy de la API en Kubero
+        run: |
+          if [[ "$KUBERO_PIPELINE" == CAMBIAR* || "$KUBERO_APP" == CAMBIAR* ]]; then
+            echo "Falta configurar KUBERO_PIPELINE y KUBERO_APP en deploy.yml"
+            exit 1
+          fi
+
+          codigo=$(curl -s -o /dev/null -w "%{http_code}" -X GET \
+            "$KUBERO_URL/api/apps/$KUBERO_PIPELINE/$KUBERO_PHASE/$KUBERO_APP/restart" \
+            -H "Authorization: Bearer $KUBERO_TOKEN")
+
+          echo "Kubero respondio HTTP $codigo"
+          echo "Revision desplegada: ${{ github.event.workflow_run.head_sha }}"
+
+          if [ "$codigo" -lt 200 ] || [ "$codigo" -ge 300 ]; then
+            echo "El despliegue fallo"
+            exit 1
+          fi
