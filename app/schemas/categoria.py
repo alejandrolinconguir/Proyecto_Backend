@@ -1,4 +1,5 @@
 from typing import Optional
+
 from pydantic import BaseModel, Field, field_validator
 
 ESTADOS_VALIDOS = {"Activa", "Inactiva"}
@@ -39,11 +40,13 @@ class CategoriaCreate(CategoriaBase):
     No incluye 'id_categoria' (lo genera el repository) ni 'estado'
     (toda categoría nueva empieza como 'Activa').
     """
+
     pass
 
 
 class CategoriaUpdate(BaseModel):
     """DTO de entrada para actualizar una Categoria (PUT/PATCH)."""
+
     nombre: Optional[str] = Field(None, min_length=2, max_length=50)
     descripcion: Optional[str] = Field(None, min_length=5, max_length=200)
     edad_minima: Optional[int] = Field(None, ge=0, le=18)
@@ -55,24 +58,22 @@ class CategoriaUpdate(BaseModel):
         if valor is None:
             return valor
         if valor not in ESTADOS_VALIDOS:
-            raise ValueError(
-                f"Estado inválido. Debe ser uno de: {', '.join(sorted(ESTADOS_VALIDOS))}"
-            )
+            raise ValueError(f"Estado inválido. Debe ser uno de: {', '.join(sorted(ESTADOS_VALIDOS))}")
         return valor
 
 
 class CategoriaResponse(CategoriaBase):
     """DTO de salida: lo que la API devuelve al cliente."""
+
     id_categoria: int
     estado: str
 
-    model_config = {
-        "from_attributes": True
-    }
+    model_config = {"from_attributes": True}
 
 
 class CategoriaPaginadaResponse(BaseModel):
     """DTO de salida del listado con filtro, orden y paginación."""
+
     items: list[CategoriaResponse]
     total: int
     pagina: int

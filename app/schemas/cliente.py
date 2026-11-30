@@ -1,5 +1,6 @@
 import re
 from typing import Optional
+
 from pydantic import BaseModel, Field, field_validator
 
 ESTADOS_VALIDOS = {"Activo", "Inactivo"}
@@ -65,11 +66,13 @@ class ClienteCreate(ClienteBase):
     No incluye 'id_cliente' (lo genera el repository) ni 'estado'
     (todo cliente nuevo empieza como 'Activo').
     """
+
     pass
 
 
 class ClienteUpdate(BaseModel):
     """DTO de entrada para actualizar un Cliente (PUT/PATCH)."""
+
     nombre: Optional[str] = Field(None, min_length=2, max_length=50)
     apellido: Optional[str] = Field(None, min_length=2, max_length=50)
     correo: Optional[str] = Field(None, max_length=254)
@@ -102,17 +105,14 @@ class ClienteUpdate(BaseModel):
         if valor is None:
             return valor
         if valor not in ESTADOS_VALIDOS:
-            raise ValueError(
-                f"Estado inválido. Debe ser uno de: {', '.join(sorted(ESTADOS_VALIDOS))}"
-            )
+            raise ValueError(f"Estado inválido. Debe ser uno de: {', '.join(sorted(ESTADOS_VALIDOS))}")
         return valor
 
 
 class ClienteResponse(ClienteBase):
     """DTO de salida: lo que la API devuelve al cliente."""
+
     id_cliente: int
     estado: str
 
-    model_config = {
-        "from_attributes": True
-    }
+    model_config = {"from_attributes": True}

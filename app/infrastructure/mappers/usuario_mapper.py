@@ -1,4 +1,5 @@
 from typing import Optional
+
 from app.domain.usuario import Usuario
 from app.infrastructure.models import UsuarioORM
 

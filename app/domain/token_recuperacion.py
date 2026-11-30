@@ -8,6 +8,7 @@ class TokenRecuperacion:
     """
     Entidad de dominio para restablecimiento de contraseña de un solo uso.
     """
+
     usuario_id: int
     token_hash: str
     expira_en: datetime

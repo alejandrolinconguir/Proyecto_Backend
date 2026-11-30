@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -57,6 +58,4 @@ app.include_router(clientes.router)
 
 @app.get("/")
 def inicio():
-    return {
-        "mensaje": "RetroGames API funcionando"
-    }
+    return {"mensaje": "RetroGames API funcionando"}

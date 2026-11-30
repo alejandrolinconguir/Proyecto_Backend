@@ -1,4 +1,5 @@
 from fastapi import Response
+
 from app.infrastructure.security.config import security_config
 
 

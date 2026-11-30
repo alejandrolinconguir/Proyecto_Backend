@@ -1,5 +1,5 @@
 import unittest
-from datetime import datetime, timezone
+
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
@@ -13,11 +13,6 @@ from app.core.errors import (
     TokenInvalidoError,
 )
 from app.infrastructure.database import Base
-from app.infrastructure.models import (
-    UsuarioORM,
-    RefreshTokenORM,
-    TokenRecuperacionORM,
-)
 from app.infrastructure.security.jwt_service import jwt_service
 from app.services.auth_service import AuthService
 from app.services.usuario_service import UsuarioService
@@ -99,9 +94,7 @@ class TestAuthService(unittest.TestCase):
 
     def test_06_rotacion_refresh_token_exitosa(self):
         self.auth_service.registrar("rotar@retrogames.test", "ClaveValida123!")
-        _, refresh_token_1, _ = self.auth_service.iniciar_sesion(
-            "rotar@retrogames.test", "ClaveValida123!"
-        )
+        _, refresh_token_1, _ = self.auth_service.iniciar_sesion("rotar@retrogames.test", "ClaveValida123!")
 
         # Rotar token
         access_token_2, refresh_token_2, _ = self.auth_service.renovar(refresh_token_1)
@@ -114,9 +107,7 @@ class TestAuthService(unittest.TestCase):
 
     def test_07_deteccion_de_reuso_revoca_familia_completa(self):
         self.auth_service.registrar("reuso@retrogames.test", "ClaveValida123!")
-        _, refresh_token_1, usuario = self.auth_service.iniciar_sesion(
-            "reuso@retrogames.test", "ClaveValida123!"
-        )
+        _, refresh_token_1, usuario = self.auth_service.iniciar_sesion("reuso@retrogames.test", "ClaveValida123!")
 
         # Rotación legítima
         _, refresh_token_2, _ = self.auth_service.renovar(refresh_token_1)
@@ -132,9 +123,7 @@ class TestAuthService(unittest.TestCase):
 
     def test_08_cerrar_sesion(self):
         self.auth_service.registrar("logout@retrogames.test", "ClaveValida123!")
-        _, refresh_token, _ = self.auth_service.iniciar_sesion(
-            "logout@retrogames.test", "ClaveValida123!"
-        )
+        _, refresh_token, _ = self.auth_service.iniciar_sesion("logout@retrogames.test", "ClaveValida123!")
 
         self.auth_service.cerrar_sesion(refresh_token)
         with self.assertRaises(TokenInvalidoError):
@@ -170,9 +159,7 @@ class TestAuthService(unittest.TestCase):
             self.auth_service.iniciar_sesion("recuperar@retrogames.test", "ClaveVieja123!")
 
         # Iniciar sesión con clave nueva triunfa
-        access_token, _, _ = self.auth_service.iniciar_sesion(
-            "recuperar@retrogames.test", "NuevaClaveSegura999!"
-        )
+        access_token, _, _ = self.auth_service.iniciar_sesion("recuperar@retrogames.test", "NuevaClaveSegura999!")
         self.assertIsNotNone(access_token)
 
     def test_11_activacion_y_desactivacion_admin(self):

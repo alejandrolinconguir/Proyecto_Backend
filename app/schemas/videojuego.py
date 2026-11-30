@@ -1,7 +1,7 @@
-from typing import Optional
 from datetime import datetime
-from pydantic import BaseModel, Field, field_validator
+from typing import Optional
 
+from pydantic import BaseModel, Field, field_validator
 
 PLATAFORMAS_VALIDAS = {"PS5", "PS4", "XBOX", "PC", "SWITCH", "SNES", "N64"}
 ESTADOS_VALIDOS = {"Disponible", "Arrendado", "Dañado"}
@@ -31,15 +31,12 @@ class VideojuegoBase(BaseModel):
         description="ID de la categoría a la que pertenece (relación)",
     )
 
-
     @field_validator("plataforma")
     @classmethod
     def validar_plataforma(cls, valor: str) -> str:
         valor_normalizado = valor.strip().upper()
         if valor_normalizado not in PLATAFORMAS_VALIDAS:
-            raise ValueError(
-                f"Plataforma inválida. Debe ser una de: {', '.join(sorted(PLATAFORMAS_VALIDAS))}"
-            )
+            raise ValueError(f"Plataforma inválida. Debe ser una de: {', '.join(sorted(PLATAFORMAS_VALIDAS))}")
         return valor_normalizado
 
     @field_validator("titulo")
@@ -55,9 +52,7 @@ class VideojuegoBase(BaseModel):
     def validar_año(cls, valor: int) -> int:
         año_actual = datetime.now().year
         if valor < AÑO_MINIMO or valor > año_actual:
-            raise ValueError(
-                f"año_lanzamiento debe estar entre {AÑO_MINIMO} y {año_actual}"
-            )
+            raise ValueError(f"año_lanzamiento debe estar entre {AÑO_MINIMO} y {año_actual}")
         return valor
 
 
@@ -67,6 +62,7 @@ class VideojuegoCreate(VideojuegoBase):
     No incluye 'id_videojuego' (lo genera el repository) ni 'estado'
     (todo videojuego nuevo empieza como 'Disponible').
     """
+
     pass
 
 
@@ -78,6 +74,7 @@ class VideojuegoUpdate(BaseModel):
     como Dañado), aunque el flujo normal de arriendo/devolución debería
     pasar por el service.
     """
+
     titulo: Optional[str] = Field(None, min_length=2, max_length=100)
     plataforma: Optional[str] = None
     año_lanzamiento: Optional[int] = None
@@ -91,9 +88,7 @@ class VideojuegoUpdate(BaseModel):
             return valor
         valor_normalizado = valor.strip().upper()
         if valor_normalizado not in PLATAFORMAS_VALIDAS:
-            raise ValueError(
-                f"Plataforma inválida. Debe ser una de: {', '.join(sorted(PLATAFORMAS_VALIDAS))}"
-            )
+            raise ValueError(f"Plataforma inválida. Debe ser una de: {', '.join(sorted(PLATAFORMAS_VALIDAS))}")
         return valor_normalizado
 
     @field_validator("estado")
@@ -102,9 +97,7 @@ class VideojuegoUpdate(BaseModel):
         if valor is None:
             return valor
         if valor not in ESTADOS_VALIDOS:
-            raise ValueError(
-                f"Estado inválido. Debe ser uno de: {', '.join(sorted(ESTADOS_VALIDOS))}"
-            )
+            raise ValueError(f"Estado inválido. Debe ser uno de: {', '.join(sorted(ESTADOS_VALIDOS))}")
         return valor
 
     @field_validator("año_lanzamiento")
@@ -114,25 +107,25 @@ class VideojuegoUpdate(BaseModel):
             return valor
         año_actual = datetime.now().year
         if valor < AÑO_MINIMO or valor > año_actual:
-            raise ValueError(
-                f"año_lanzamiento debe estar entre {AÑO_MINIMO} y {año_actual}"
-            )
+            raise ValueError(f"año_lanzamiento debe estar entre {AÑO_MINIMO} y {año_actual}")
         return valor
 
 
 class VideojuegoResponse(VideojuegoBase):
     """DTO de salida: lo que la API devuelve al cliente."""
+
     id_videojuego: int
     estado: str
 
     model_config = {
         "from_attributes": True  # permite construirlo directo desde el objeto de domain/
     }
-#esto solo definira como se nos devolveran los datos despues
+
+
+# esto solo definira como se nos devolveran los datos despues
 class VideojuegoPaginadoResponse(BaseModel):
     items: list[VideojuegoResponse]
     total: int
     pagina: int
     limite: int
     total_paginas: int
-

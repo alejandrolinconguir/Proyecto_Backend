@@ -50,18 +50,14 @@ class ClienteNoEncontradoError(NoEncontradoError):
     code = "CLIENTE_NO_ENCONTRADO"
 
     def __init__(self, id_cliente: int):
-        super().__init__(
-            f"No existe un cliente con el ID solicitado ({id_cliente})"
-        )
+        super().__init__(f"No existe un cliente con el ID solicitado ({id_cliente})")
 
 
 class ClienteCorreoDuplicadoError(ConflictoError):
     code = "CLIENTE_CORREO_DUPLICADO"
 
     def __init__(self, correo: str):
-        super().__init__(
-            f"Ya existe un cliente registrado con el correo '{correo}'"
-        )
+        super().__init__(f"Ya existe un cliente registrado con el correo '{correo}'")
 
 
 # Errores de arriendos
@@ -102,7 +98,10 @@ class CuentaBloqueadaError(AppError):
     status_code = 429
     code = "CUENTA_BLOQUEADA"
 
-    def __init__(self, message: str = "Cuenta bloqueada temporalmente por múltiples intentos fallidos"):
+    def __init__(
+        self,
+        message: str = "Cuenta bloqueada temporalmente por múltiples intentos fallidos",
+    ):
         super().__init__(message)
 
 
@@ -148,4 +147,3 @@ class TokenRecuperacionInvalidoError(SolicitudInvalidaError):
 
     def __init__(self, message: str = "El token de recuperación no es válido o ya ha expirado"):
         super().__init__(message)
-

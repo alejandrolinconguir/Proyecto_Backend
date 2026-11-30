@@ -12,6 +12,7 @@ class Arriendo:
     Relación: cada Arriendo pertenece a un Cliente (id_cliente) y a un
     Videojuego (id_videojuego). Es la entidad que conecta ambas.
     """
+
     id_arriendo: int
     id_cliente: int
     id_videojuego: int
@@ -24,13 +25,9 @@ class Arriendo:
         # anterior a la de arriendo. Esta SÍ es un invariante de dominio,
         # porque solo depende de los propios datos de esta entidad.
         if self.fecha_devolucion < self.fecha_arriendo:
-            raise ValueError(
-                "La fecha de devolución no puede ser anterior a la fecha de arriendo"
-            )
+            raise ValueError("La fecha de devolución no puede ser anterior a la fecha de arriendo")
         if self.estado not in ESTADOS_ARRIENDO:
-            raise ValueError(
-                f"Estado inválido. Debe ser uno de: {', '.join(sorted(ESTADOS_ARRIENDO))}"
-            )
+            raise ValueError(f"Estado inválido. Debe ser uno de: {', '.join(sorted(ESTADOS_ARRIENDO))}")
 
     def esta_activo(self) -> bool:
         return self.estado == "Activo"

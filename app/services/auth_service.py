@@ -1,6 +1,7 @@
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Optional, Tuple
+
 from sqlalchemy.orm import Session
 
 from app.core.errors import (
@@ -74,8 +75,7 @@ class AuthService:
         # 2. Verificar si la cuenta se encuentra bloqueada temporalmente
         if usuario.esta_bloqueado(ahora):
             raise CuentaBloqueadaError(
-                "La cuenta se encuentra temporalmente bloqueada por múltiples intentos fallidos. "
-                "Intente más tarde."
+                "La cuenta se encuentra temporalmente bloqueada por múltiples intentos fallidos. Intente más tarde."
             )
 
         # 3. Verificar si la cuenta está activa
@@ -237,9 +237,7 @@ class AuthService:
         token_rec = self._token_repo.obtener_token_recuperacion_por_hash(hash_token)
 
         if token_rec is None or not token_rec.esta_vigente(ahora):
-            raise TokenRecuperacionInvalidoError(
-                "El token de restablecimiento es inválido o ya ha expirado"
-            )
+            raise TokenRecuperacionInvalidoError("El token de restablecimiento es inválido o ya ha expirado")
 
         usuario = self._usuario_repo.obtener_por_id(token_rec.usuario_id)
         if usuario is None or not usuario.activo:

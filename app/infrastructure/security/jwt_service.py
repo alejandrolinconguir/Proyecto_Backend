@@ -1,6 +1,7 @@
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict
+
 import jwt
 
 from app.core.errors import TokenExpiradoError, TokenInvalidoError
@@ -13,7 +14,11 @@ class JwtService:
     Utiliza algoritmo simétrico HS256 con validación estricta de claims.
     """
 
-    def __init__(self, secret: str = security_config.JWT_SECRET, algorithm: str = security_config.JWT_ALGORITHM):
+    def __init__(
+        self,
+        secret: str = security_config.JWT_SECRET,
+        algorithm: str = security_config.JWT_ALGORITHM,
+    ):
         self._secret = secret
         self._algorithm = algorithm
 

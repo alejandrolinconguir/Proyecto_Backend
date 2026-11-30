@@ -35,9 +35,7 @@ class ArriendoRepository:
         return arriendo
 
     def listar(self, db: Session) -> list[Arriendo]:
-        filas = db.scalars(
-            select(ArriendoORM).order_by(ArriendoORM.id_arriendo)
-        ).all()
+        filas = db.scalars(select(ArriendoORM).order_by(ArriendoORM.id_arriendo)).all()
         return [_a_dominio(fila) for fila in filas]
 
     def buscar_por_id(self, db: Session, id_arriendo: int) -> Optional[Arriendo]:
@@ -46,9 +44,7 @@ class ArriendoRepository:
             return None
         return _a_dominio(fila)
 
-    def buscar_activo_por_cliente(
-        self, db: Session, id_cliente: int
-    ) -> Optional[Arriendo]:
+    def buscar_activo_por_cliente(self, db: Session, id_cliente: int) -> Optional[Arriendo]:
         fila = db.scalars(
             select(ArriendoORM).where(
                 ArriendoORM.id_cliente == id_cliente,
