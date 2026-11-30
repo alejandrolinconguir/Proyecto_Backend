@@ -1,5 +1,5 @@
 from fastapi import Depends
-from fastapi.security import OAuth2PasswordBearer
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.core.errors import (
@@ -15,7 +15,11 @@ from app.repositories.usuario_repository import UsuarioRepository
 from app.services.auth_service import AuthService
 from app.services.usuario_service import UsuarioService
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login", auto_error=False)
+# El login recibe JSON (no un formulario OAuth2), por lo que Swagger solo debe pedir el token ya emitido.
+bearer_scheme = HTTPBearer(
+    auto_error=False,
+    description="Pegue el access_token obtenido en POST /auth/login (sin la palabra Bearer).",
+)
 
 
 def get_auth_service(db: Session = Depends(get_db)) -> AuthService:
@@ -27,13 +31,14 @@ def get_usuario_service(db: Session = Depends(get_db)) -> UsuarioService:
 
 
 def get_usuario_actual(
-    token: str | None = Depends(oauth2_scheme),
+    credenciales: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: Session = Depends(get_db),
 ) -> Usuario:
     """
     Dependencia de seguridad que extrae, valida y verifica el access token JWT.
     Valida vigencia, integridad de firma y la versión de sesión (token_version).
     """
+    token = credenciales.credentials if credenciales else None
     if not token:
         raise NoAutenticadoError("Se requiere cabecera de autorización Bearer")
 
