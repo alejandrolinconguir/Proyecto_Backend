@@ -46,6 +46,7 @@ jobs:
       ACCESS_TOKEN_MINUTOS: "15"
       REFRESH_TOKEN_DIAS: "7"
       RECUPERACION_TOKEN_HORAS: "2"
+      RECUPERACION_EXPONER_TOKEN: "true"
       COOKIE_SECURE: "false"
       COOKIE_SAMESITE: lax
       ADMIN_EMAIL: admin@retrogames.test

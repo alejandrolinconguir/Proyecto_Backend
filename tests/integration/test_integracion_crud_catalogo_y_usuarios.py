@@ -237,6 +237,35 @@ def test_crud_videojuegos_y_flujo_arriendos_http(client, auth_headers_admin):
 
 
 @pytest.mark.integration
+def test_endpoints_de_negocio_exigen_autenticacion(client, auth_headers_admin):
+    # Operaciones de modificación sin token -> 401
+    assert client.post("/categorias/", json={"nombre": "X"}).status_code == 401
+    assert client.put("/categorias/1", json={"nombre": "X"}).status_code == 401
+    assert client.delete("/categorias/1").status_code == 401
+    assert client.post("/videojuegos/", json={"titulo": "X"}).status_code == 401
+    assert client.patch("/videojuegos/1", json={"titulo": "X"}).status_code == 401
+    assert client.delete("/videojuegos/1").status_code == 401
+
+    # Recursos con datos personales: también la lectura exige sesión
+    assert client.get("/clientes/").status_code == 401
+    assert client.get("/clientes/1").status_code == 401
+    assert client.post("/clientes/", json={"nombre": "X"}).status_code == 401
+    assert client.get("/arriendos/").status_code == 401
+    assert client.delete("/arriendos/1").status_code == 401
+
+    # Token manipulado -> 401
+    token_malo = {"Authorization": "Bearer " + auth_headers_admin["Authorization"][-20:]}
+    assert client.get("/clientes/", headers=token_malo).status_code == 401
+
+    # La lectura del catálogo sigue siendo pública
+    assert client.get("/categorias/").status_code == 200
+    assert client.get("/videojuegos/").status_code == 200
+
+    # Con token válido la operación protegida funciona
+    assert client.get("/clientes/", headers=auth_headers_admin).status_code == 200
+
+
+@pytest.mark.integration
 def test_gestion_administrativa_usuarios_por_http(client, usuario_normal, auth_headers_admin):
     # 1. Listar usuarios como admin (ruta /usuarios sin barra final)
     res_list = client.get("/usuarios", headers=auth_headers_admin)

@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.infrastructure.database import get_db
+from app.routers.dependencies import get_usuario_actual
 from app.schemas.categoria import (
     CategoriaCreate,
     CategoriaPaginadaResponse,
@@ -57,7 +58,8 @@ def obtener_categoria(id_categoria: int, db: Session = Depends(get_db)):
     "/",
     response_model=CategoriaResponse,
     status_code=201,
-    responses=respuestas_error(409, 422),
+    dependencies=[Depends(get_usuario_actual)],
+    responses=respuestas_error(401, 409, 422),
 )
 def crear_categoria(datos: CategoriaCreate, db: Session = Depends(get_db)):
     return categoria_service.crear_categoria(db, datos)
@@ -66,7 +68,8 @@ def crear_categoria(datos: CategoriaCreate, db: Session = Depends(get_db)):
 @router.put(
     "/{id_categoria}",
     response_model=CategoriaResponse,
-    responses=respuestas_error(404, 409, 422),
+    dependencies=[Depends(get_usuario_actual)],
+    responses=respuestas_error(401, 404, 409, 422),
 )
 def actualizar_categoria(id_categoria: int, datos: CategoriaUpdate, db: Session = Depends(get_db)):
     return categoria_service.actualizar_categoria(db, id_categoria, datos)
@@ -75,7 +78,8 @@ def actualizar_categoria(id_categoria: int, datos: CategoriaUpdate, db: Session 
 @router.delete(
     "/{id_categoria}",
     status_code=204,
-    responses=respuestas_error(404, 409, 422),
+    dependencies=[Depends(get_usuario_actual)],
+    responses=respuestas_error(401, 404, 409, 422),
 )
 def eliminar_categoria(id_categoria: int, db: Session = Depends(get_db)):
     categoria_service.eliminar_categoria(db, id_categoria)

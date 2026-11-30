@@ -4,6 +4,16 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 PATRON_CORREO = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
+# Política única de contraseña: misma regla en registro y en restablecimiento.
+LARGO_MINIMO_PASSWORD = 12
+LARGO_MAXIMO_PASSWORD = 128
+
+
+def _validar_largo_password(valor: str) -> str:
+    if len(valor.strip()) < LARGO_MINIMO_PASSWORD:
+        raise ValueError(f"La contraseña debe tener al menos {LARGO_MINIMO_PASSWORD} caracteres")
+    return valor
+
 
 class RegistroDTO(BaseModel):
     """Datos necesarios para registrar un nuevo usuario."""
@@ -16,9 +26,9 @@ class RegistroDTO(BaseModel):
     )
     password: str = Field(
         ...,
-        min_length=8,
-        max_length=128,
-        description="Contraseña segura (mínimo 8 caracteres)",
+        min_length=LARGO_MINIMO_PASSWORD,
+        max_length=LARGO_MAXIMO_PASSWORD,
+        description=f"Contraseña segura (mínimo {LARGO_MINIMO_PASSWORD} caracteres)",
         examples=["SuperClaveSegura123!"],
     )
 
@@ -33,16 +43,14 @@ class RegistroDTO(BaseModel):
     @field_validator("password")
     @classmethod
     def validar_password(cls, valor: str) -> str:
-        if len(valor.strip()) < 8:
-            raise ValueError("La contraseña debe tener al menos 8 caracteres")
-        return valor
+        return _validar_largo_password(valor)
 
 
 class LoginDTO(BaseModel):
     """Credenciales para iniciar sesión."""
 
-    email: str = Field(..., description="Correo electrónico", examples=["admin@retrogames.test"])
-    password: str = Field(..., description="Contraseña", examples=["Admin1234!"])
+    email: str = Field(..., description="Correo electrónico", examples=["jugador@retrogames.test"])
+    password: str = Field(..., description="Contraseña", examples=["SuperClaveSegura123!"])
 
     @field_validator("email")
     @classmethod
@@ -88,17 +96,20 @@ class SolicitarRecuperacionDTO(BaseModel):
 
 
 class RestablecerPasswordDTO(BaseModel):
-    """Restablecimiento de contraseña mediante token uniuso."""
+    """Restablecimiento de contraseña mediante el JWT de recuperación (un solo uso)."""
 
     token: str = Field(..., min_length=10, description="Token de recuperación recibido")
-    nueva_password: str = Field(..., min_length=8, max_length=128, description="Nueva contraseña segura")
+    nueva_password: str = Field(
+        ...,
+        min_length=LARGO_MINIMO_PASSWORD,
+        max_length=LARGO_MAXIMO_PASSWORD,
+        description=f"Nueva contraseña segura (mínimo {LARGO_MINIMO_PASSWORD} caracteres)",
+    )
 
     @field_validator("nueva_password")
     @classmethod
     def validar_password(cls, valor: str) -> str:
-        if len(valor.strip()) < 8:
-            raise ValueError("La contraseña debe tener al menos 8 caracteres")
-        return valor
+        return _validar_largo_password(valor)
 
 
 class MensajeResponseDTO(BaseModel):

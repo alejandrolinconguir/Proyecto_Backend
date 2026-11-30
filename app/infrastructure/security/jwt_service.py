@@ -7,11 +7,21 @@ import jwt
 from app.core.errors import TokenExpiradoError, TokenInvalidoError
 from app.infrastructure.security.config import security_config
 
+# Propósito exclusivo de cada tipo de token (claim "type").
+TIPO_ACCESS = "access"
+TIPO_RECUPERACION = "recuperacion"
+
+_CLAIMS_REQUERIDOS = {
+    TIPO_ACCESS: ["sub", "exp", "iat", "jti", "type", "ver", "es_admin"],
+    TIPO_RECUPERACION: ["sub", "exp", "iat", "jti", "type"],
+}
+
 
 class JwtService:
     """
     Servicio de generación y verificación de JWT (JSON Web Tokens).
-    Utiliza algoritmo simétrico HS256 con validación estricta de claims.
+    Utiliza algoritmo simétrico HS256 con validación estricta de claims
+    (firma, algoritmo, sub, exp, iat, jti y propósito del token).
     """
 
     def __init__(
@@ -35,6 +45,7 @@ class JwtService:
 
         payload = {
             "sub": str(usuario_id),
+            "type": TIPO_ACCESS,
             "email": email,
             "es_admin": es_admin,
             "ver": token_version,
@@ -43,22 +54,53 @@ class JwtService:
             "jti": str(uuid.uuid4()),
         }
 
-        token = jwt.encode(payload, self._secret, algorithm=self._algorithm)
-        return token
+        return jwt.encode(payload, self._secret, algorithm=self._algorithm)
 
-    def decodificar_token(self, token: str) -> dict[str, Any]:
+    def emitir_token_recuperacion(
+        self,
+        usuario_id: int,
+        duracion_horas: int = security_config.RECUPERACION_TOKEN_HORAS,
+    ) -> tuple[str, str, datetime]:
+        """
+        Emite un JWT firmado de un solo propósito (restablecer contraseña).
+        Retorna (token, jti, fecha_expiracion). El jti se persiste (hasheado) para
+        poder marcar el token como usado y garantizar que solo sirva una vez.
+        """
+        ahora = datetime.now(UTC)
+        expiracion = ahora + timedelta(hours=duracion_horas)
+        jti = str(uuid.uuid4())
+
+        payload = {
+            "sub": str(usuario_id),
+            "type": TIPO_RECUPERACION,
+            "iat": int(ahora.timestamp()),
+            "exp": int(expiracion.timestamp()),
+            "jti": jti,
+        }
+
+        token = jwt.encode(payload, self._secret, algorithm=self._algorithm)
+        return token, jti, expiracion
+
+    def decodificar_token(self, token: str, tipo_esperado: str = TIPO_ACCESS) -> dict[str, Any]:
+        """
+        Valida firma, algoritmo, vigencia y claims obligatorios, y exige que el
+        propósito (claim "type") coincida con el esperado.
+        """
         try:
             payload = jwt.decode(
                 token,
                 self._secret,
                 algorithms=[self._algorithm],
-                options={"require": ["sub", "exp", "iat", "ver", "es_admin"]},
+                options={"require": _CLAIMS_REQUERIDOS[tipo_esperado]},
             )
-            return payload
         except jwt.ExpiredSignatureError:
-            raise TokenExpiradoError("El token de acceso ha expirado")
+            raise TokenExpiradoError("El token ha expirado")
         except jwt.InvalidTokenError as exc:
             raise TokenInvalidoError(f"Token no válido: {exc!s}")
+
+        if payload.get("type") != tipo_esperado:
+            raise TokenInvalidoError("Token no válido: el token no corresponde a este propósito")
+        return payload
 
 
 jwt_service = JwtService()

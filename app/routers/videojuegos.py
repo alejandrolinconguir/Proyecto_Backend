@@ -6,6 +6,7 @@ from fastapi import (  # el Query Porque los parámetros que queremos recibir vi
 from sqlalchemy.orm import Session
 
 from app.infrastructure.database import get_db
+from app.routers.dependencies import get_usuario_actual
 from app.schemas.error import respuestas_error
 from app.schemas.videojuego import (
     VideojuegoCreate,
@@ -64,7 +65,8 @@ def obtener_videojuego(id_videojuego: int, db: Session = Depends(get_db)):
     "/",
     response_model=VideojuegoResponse,
     status_code=201,
-    responses=respuestas_error(404, 422),
+    dependencies=[Depends(get_usuario_actual)],
+    responses=respuestas_error(401, 404, 422),
 )
 def crear_videojuego(datos: VideojuegoCreate, db: Session = Depends(get_db)):
     return videojuego_service.crear_videojuego(db, datos)
@@ -74,7 +76,8 @@ def crear_videojuego(datos: VideojuegoCreate, db: Session = Depends(get_db)):
 @router.patch(
     "/{id_videojuego}",
     response_model=VideojuegoResponse,
-    responses=respuestas_error(404, 422),
+    dependencies=[Depends(get_usuario_actual)],
+    responses=respuestas_error(401, 404, 422),
 )
 def actualizar_videojuego(id_videojuego: int, datos: VideojuegoUpdate, db: Session = Depends(get_db)):
     return videojuego_service.actualizar_videojuego(db, id_videojuego, datos)
@@ -83,7 +86,8 @@ def actualizar_videojuego(id_videojuego: int, datos: VideojuegoUpdate, db: Sessi
 @router.delete(
     "/{id_videojuego}",
     status_code=204,
-    responses=respuestas_error(404, 409, 422),
+    dependencies=[Depends(get_usuario_actual)],
+    responses=respuestas_error(401, 404, 409, 422),
 )
 def eliminar_videojuego(id_videojuego: int, db: Session = Depends(get_db)):
     return videojuego_service.eliminar_videojuego(db, id_videojuego)

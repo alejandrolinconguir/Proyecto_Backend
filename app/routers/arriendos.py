@@ -2,11 +2,18 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.infrastructure.database import get_db
+from app.routers.dependencies import get_usuario_actual
 from app.schemas.arriendo import ArriendoCreate, ArriendoResponse, ArriendoUpdate
 from app.schemas.error import respuestas_error
 from app.services.arriendo_service import arriendo_service
 
-router = APIRouter(prefix="/arriendos", tags=["Arriendos"])
+# Los arriendos vinculan clientes y datos personales: todo el recurso exige sesión iniciada.
+router = APIRouter(
+    prefix="/arriendos",
+    tags=["Arriendos"],
+    dependencies=[Depends(get_usuario_actual)],
+    responses=respuestas_error(401),
+)
 
 
 @router.get("/", response_model=list[ArriendoResponse])

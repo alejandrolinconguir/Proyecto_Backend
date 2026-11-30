@@ -1,5 +1,7 @@
 import pytest
 
+from app.infrastructure.security.config import security_config
+
 
 @pytest.mark.e2e
 def test_e2e_escenario_1_acceso_operacion_protegida_y_logout(client, auth_headers_admin):
@@ -149,3 +151,59 @@ def test_e2e_escenario_3_permisos_diferenciados_401_403_200(client, auth_headers
     res_admin_auth = client.get("/usuarios", headers=auth_headers_admin)
     assert res_admin_auth.status_code == 200
     assert isinstance(res_admin_auth.json(), list)
+
+
+@pytest.mark.e2e
+def test_e2e_escenario_4_recuperacion_no_revela_si_la_cuenta_existe(client):
+    """La respuesta de recuperación es indistinguible exista o no la cuenta."""
+    client.post(
+        "/auth/registro",
+        json={"email": "existe@retrogames.test", "password": "ClaveExistente123!"},
+    )
+
+    res_existe = client.post("/auth/recuperar-password", json={"email": "existe@retrogames.test"})
+    res_no_existe = client.post("/auth/recuperar-password", json={"email": "fantasma@retrogames.test"})
+
+    assert res_existe.status_code == res_no_existe.status_code == 200
+    assert res_existe.json()["mensaje"] == res_no_existe.json()["mensaje"]
+    assert set(res_existe.json().keys()) == set(res_no_existe.json().keys())
+    assert set((res_existe.json()["detalles"] or {}).keys()) == set((res_no_existe.json()["detalles"] or {}).keys())
+
+    # El token entregado para una cuenta inexistente no sirve para restablecer nada
+    token_ficticio = res_no_existe.json()["detalles"]["token_recuperacion_dev"]
+    res_reset = client.post(
+        "/auth/restablecer-password",
+        json={"token": token_ficticio, "nueva_password": "ClaveRestablecida2026!"},
+    )
+    assert res_reset.status_code == 400
+
+
+@pytest.mark.e2e
+def test_e2e_escenario_5_limite_de_solicitudes_de_recuperacion(client):
+    """Repetir la solicitud de recuperación más veces que el máximo permitido devuelve 429."""
+    correo = "limite@retrogames.test"
+    for _ in range(security_config.RECUPERACION_MAX_SOLICITUDES):
+        assert client.post("/auth/recuperar-password", json={"email": correo}).status_code == 200
+
+    res_excedido = client.post("/auth/recuperar-password", json={"email": correo})
+    assert res_excedido.status_code == 429
+    assert res_excedido.json()["error"]["code"] == "DEMASIADAS_SOLICITUDES"
+
+    # El límite es por correo: otro correo no se ve afectado
+    assert client.post("/auth/recuperar-password", json={"email": "otro@retrogames.test"}).status_code == 200
+
+
+@pytest.mark.e2e
+def test_e2e_escenario_6_politica_de_password_de_12_caracteres(client):
+    """El registro rechaza contraseñas de menos de 12 caracteres."""
+    res_corta = client.post(
+        "/auth/registro",
+        json={"email": "corta@retrogames.test", "password": "Clave12345!"},
+    )
+    assert res_corta.status_code == 422
+
+    res_ok = client.post(
+        "/auth/registro",
+        json={"email": "larga@retrogames.test", "password": "Clave123456!"},
+    )
+    assert res_ok.status_code == 201

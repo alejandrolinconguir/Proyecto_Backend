@@ -17,7 +17,7 @@ from app.domain.refresh_token import RefreshToken
 from app.domain.token_recuperacion import TokenRecuperacion
 from app.domain.usuario import Usuario
 from app.infrastructure.security.config import security_config
-from app.infrastructure.security.jwt_service import jwt_service
+from app.infrastructure.security.jwt_service import TIPO_RECUPERACION, jwt_service
 from app.infrastructure.security.password_hasher import password_hasher
 from app.infrastructure.security.refresh_token_util import (
     generar_token_opaco,
@@ -202,39 +202,60 @@ class AuthService:
 
     def solicitar_recuperacion(self, email: str) -> str | None:
         """
-        Genera un token de un solo uso para restablecer contraseña.
-        Protegido contra enumeración de usuarios (no revela si el correo existe o no).
+        Genera un JWT firmado de un solo uso (propósito "recuperacion") para restablecer la contraseña.
+        Protegido contra enumeración de usuarios: si la cuenta no existe o está inactiva
+        retorna None sin revelar nada. El jti del token se guarda hasheado para marcarlo como usado.
         """
         email_limpio = email.strip().lower()
         usuario = self._usuario_repo.obtener_por_email(email_limpio)
-        ahora = datetime.now(UTC)
 
         if usuario is None or not usuario.activo:
             password_hasher.consumir_tiempo_ficticio("ficticio_para_recuperacion")
             return None
 
-        raw_token = generar_token_opaco()
-        hash_token = hashear_token_opaco(raw_token)
-        expira_en = ahora + timedelta(hours=security_config.RECUPERACION_TOKEN_HORAS)
+        token, jti, expira_en = jwt_service.emitir_token_recuperacion(usuario.id_usuario)
 
         token_rec = TokenRecuperacion(
             usuario_id=usuario.id_usuario,
-            token_hash=hash_token,
+            token_hash=hashear_token_opaco(jti),
             expira_en=expira_en,
         )
         self._token_repo.crear_token_recuperacion(token_rec)
         self._db.commit()
 
-        return raw_token
+        return token
 
-    def restablecer_password(self, token_opaco: str, nueva_password: str) -> None:
-        """Restablece la contraseña utilizando el token recibido."""
+    def emitir_token_recuperacion_ficticio(self) -> str:
+        """
+        Token con firma válida pero sin registro en BD (nunca podrá usarse). Permite que la
+        respuesta sea idéntica exista o no la cuenta cuando el token se expone en modo desarrollo.
+        """
+        token, _, _ = jwt_service.emitir_token_recuperacion(usuario_id=0)
+        return token
+
+    def restablecer_password(self, token: str, nueva_password: str) -> None:
+        """
+        Restablece la contraseña validando el JWT de recuperación (firma, vigencia, propósito)
+        y que su jti esté registrado, vigente y sin usar.
+        """
         ahora = datetime.now(UTC)
-        hash_token = hashear_token_opaco(token_opaco)
+        mensaje_invalido = "El token de restablecimiento es inválido o ya ha expirado"
+
+        try:
+            payload = jwt_service.decodificar_token(token, tipo_esperado=TIPO_RECUPERACION)
+        except TokenInvalidoError:
+            # Incluye token expirado, manipulado o emitido para otro propósito.
+            raise TokenRecuperacionInvalidoError(mensaje_invalido)
+
+        hash_token = hashear_token_opaco(payload["jti"])
         token_rec = self._token_repo.obtener_token_recuperacion_por_hash(hash_token)
 
         if token_rec is None or not token_rec.esta_vigente(ahora):
-            raise TokenRecuperacionInvalidoError("El token de restablecimiento es inválido o ya ha expirado")
+            raise TokenRecuperacionInvalidoError(mensaje_invalido)
+
+        # El sujeto firmado debe coincidir con el usuario al que se emitió el token.
+        if str(token_rec.usuario_id) != payload["sub"]:
+            raise TokenRecuperacionInvalidoError(mensaje_invalido)
 
         usuario = self._usuario_repo.obtener_por_id(token_rec.usuario_id)
         if usuario is None or not usuario.activo:

@@ -3,9 +3,11 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import pytest
+from pydantic import ValidationError
 
 from app.core.errors import (
     ClienteTieneArriendoActivoError,
+    DemasiadasSolicitudesError,
     FechaDevolucionInvalidaError,
     SolicitudInvalidaError,
     TokenExpiradoError,
@@ -13,12 +15,18 @@ from app.core.errors import (
     VideojuegoNoDisponibleError,
 )
 from app.domain.arriendo import Arriendo
-from app.infrastructure.security.jwt_service import jwt_service
+from app.infrastructure.security.jwt_service import TIPO_RECUPERACION, jwt_service
 from app.infrastructure.security.password_hasher import password_hasher
+from app.infrastructure.security.rate_limiter import (
+    LimitadorSolicitudes,
+    limitador_recuperacion,
+    verificar_limite_recuperacion,
+)
 from app.infrastructure.security.refresh_token_util import (
     generar_token_opaco,
     hashear_token_opaco,
 )
+from app.schemas.auth import RegistroDTO, RestablecerPasswordDTO
 from app.services.arriendo_service import arriendo_service
 
 
@@ -52,6 +60,7 @@ def test_jwt_service_emision_y_decodificacion_valida():
     assert payload["email"] == "player@retrogames.test"
     assert payload["es_admin"] is False
     assert payload["ver"] == 1
+    assert payload["type"] == "access"
     assert "jti" in payload
 
 
@@ -76,6 +85,36 @@ def test_jwt_service_rechaza_token_manipulado_y_expirado():
 
 
 @pytest.mark.unit
+def test_jwt_recuperacion_tiene_proposito_exclusivo():
+    token, jti, expira_en = jwt_service.emitir_token_recuperacion(usuario_id=7)
+
+    # Se acepta solo cuando se espera explícitamente el propósito de recuperación
+    payload = jwt_service.decodificar_token(token, tipo_esperado=TIPO_RECUPERACION)
+    assert payload["sub"] == "7"
+    assert payload["type"] == "recuperacion"
+    assert payload["jti"] == jti
+    assert "exp" in payload
+
+    # No sirve como access token (no puede usarse para autenticarse en la API)
+    with pytest.raises(TokenInvalidoError):
+        jwt_service.decodificar_token(token)
+
+    # Un access token tampoco sirve para restablecer contraseña
+    access = jwt_service.emitir_access_token(usuario_id=7, email="a@b.cl", es_admin=False, token_version=0)
+    with pytest.raises(TokenInvalidoError):
+        jwt_service.decodificar_token(access, tipo_esperado=TIPO_RECUPERACION)
+
+    assert expira_en is not None
+
+
+@pytest.mark.unit
+def test_jwt_recuperacion_expirado_se_rechaza():
+    token, _, _ = jwt_service.emitir_token_recuperacion(usuario_id=7, duracion_horas=-1)
+    with pytest.raises(TokenExpiradoError):
+        jwt_service.decodificar_token(token, tipo_esperado=TIPO_RECUPERACION)
+
+
+@pytest.mark.unit
 def test_tokens_opacos_aleatoriedad_y_hash_sha256():
     t1 = generar_token_opaco()
     t2 = generar_token_opaco()
@@ -85,6 +124,49 @@ def test_tokens_opacos_aleatoriedad_y_hash_sha256():
     assert h1 != t1
     assert len(h1) == 64
     assert hashear_token_opaco(t1) == h1
+
+
+# =========================================================
+# POLÍTICA DE CONTRASEÑA Y LÍMITE DE SOLICITUDES
+# =========================================================
+@pytest.mark.unit
+def test_politica_password_minimo_12_en_registro_y_restablecimiento():
+    clave_11 = "Clave12345!"
+    clave_12 = "Clave123456!"
+    assert len(clave_11) == 11
+    assert len(clave_12) == 12
+
+    with pytest.raises(ValidationError):
+        RegistroDTO(email="a@b.cl", password=clave_11)
+    with pytest.raises(ValidationError):
+        RestablecerPasswordDTO(token="x" * 20, nueva_password=clave_11)
+
+    assert RegistroDTO(email="a@b.cl", password=clave_12).password == clave_12
+    assert RestablecerPasswordDTO(token="x" * 20, nueva_password=clave_12).nueva_password == clave_12
+
+
+@pytest.mark.unit
+def test_limitador_solicitudes_bloquea_al_superar_el_maximo():
+    limitador = LimitadorSolicitudes(maximo=2, ventana_segundos=60)
+    assert limitador.intentar("a@b.cl") is True
+    assert limitador.intentar("a@b.cl") is True
+    assert limitador.intentar("a@b.cl") is False
+    # Otra clave tiene su propio contador
+    assert limitador.intentar("otro@b.cl") is True
+
+    limitador.reiniciar()
+    assert limitador.intentar("a@b.cl") is True
+
+
+@pytest.mark.unit
+def test_verificar_limite_recuperacion_lanza_429():
+    limitador_recuperacion.reiniciar()
+    maximo = limitador_recuperacion._maximo
+    for _ in range(maximo):
+        verificar_limite_recuperacion("Victima@Retrogames.Test")
+    with pytest.raises(DemasiadasSolicitudesError) as exc:
+        verificar_limite_recuperacion("victima@retrogames.test")
+    assert exc.value.status_code == 429
 
 
 # =========================================================
