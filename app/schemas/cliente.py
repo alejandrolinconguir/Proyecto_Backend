@@ -1,5 +1,4 @@
 import re
-from typing import Optional
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -67,21 +66,19 @@ class ClienteCreate(ClienteBase):
     (todo cliente nuevo empieza como 'Activo').
     """
 
-    pass
-
 
 class ClienteUpdate(BaseModel):
     """DTO de entrada para actualizar un Cliente (PUT/PATCH)."""
 
-    nombre: Optional[str] = Field(None, min_length=2, max_length=50)
-    apellido: Optional[str] = Field(None, min_length=2, max_length=50)
-    correo: Optional[str] = Field(None, max_length=254)
-    telefono: Optional[str] = None
-    estado: Optional[str] = None
+    nombre: str | None = Field(None, min_length=2, max_length=50)
+    apellido: str | None = Field(None, min_length=2, max_length=50)
+    correo: str | None = Field(None, max_length=254)
+    telefono: str | None = None
+    estado: str | None = None
 
     @field_validator("correo")
     @classmethod
-    def validar_correo(cls, valor: Optional[str]) -> Optional[str]:
+    def validar_correo(cls, valor: str | None) -> str | None:
         if valor is None:
             return valor
         valor_limpio = valor.strip().lower()
@@ -91,7 +88,7 @@ class ClienteUpdate(BaseModel):
 
     @field_validator("telefono")
     @classmethod
-    def validar_telefono(cls, valor: Optional[str]) -> Optional[str]:
+    def validar_telefono(cls, valor: str | None) -> str | None:
         if valor is None:
             return valor
         valor_limpio = valor.strip()
@@ -101,7 +98,7 @@ class ClienteUpdate(BaseModel):
 
     @field_validator("estado")
     @classmethod
-    def validar_estado(cls, valor: Optional[str]) -> Optional[str]:
+    def validar_estado(cls, valor: str | None) -> str | None:
         if valor is None:
             return valor
         if valor not in ESTADOS_VALIDOS:

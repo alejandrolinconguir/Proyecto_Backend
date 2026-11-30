@@ -1,5 +1,3 @@
-from typing import Optional
-
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -24,14 +22,14 @@ def obtener_todos(db: Session) -> list[Cliente]:
     return [_a_dominio(fila) for fila in filas]
 
 
-def obtener_por_id(db: Session, id_cliente: int) -> Optional[Cliente]:
+def obtener_por_id(db: Session, id_cliente: int) -> Cliente | None:
     fila = db.get(ClienteORM, id_cliente)
     if fila is None:
         return None
     return _a_dominio(fila)
 
 
-def obtener_por_correo(db: Session, correo: str) -> Optional[Cliente]:
+def obtener_por_correo(db: Session, correo: str) -> Cliente | None:
     fila = db.scalars(select(ClienteORM).where(ClienteORM.correo == correo)).first()
     if fila is None:
         return None
@@ -52,7 +50,7 @@ def crear(db: Session, cliente: Cliente) -> Cliente:
     return cliente
 
 
-def actualizar(db: Session, cliente_actualizado: Cliente) -> Optional[Cliente]:
+def actualizar(db: Session, cliente_actualizado: Cliente) -> Cliente | None:
     fila = db.get(ClienteORM, cliente_actualizado.id_cliente)
     if fila is None:
         return None
@@ -65,7 +63,7 @@ def actualizar(db: Session, cliente_actualizado: Cliente) -> Optional[Cliente]:
     return cliente_actualizado
 
 
-def eliminar(db: Session, id_cliente: int) -> Optional[Cliente]:
+def eliminar(db: Session, id_cliente: int) -> Cliente | None:
     fila = db.get(ClienteORM, id_cliente)
     if fila is None:
         return None

@@ -1,8 +1,8 @@
-from fastapi import (
+from fastapi import (  # el Query Porque los parámetros que queremos recibir vienen desde la URL.
     APIRouter,
     Depends,
     Query,
-)  # el Query Porque los parámetros que queremos recibir vienen desde la URL.
+)
 from sqlalchemy.orm import Session
 
 from app.infrastructure.database import get_db

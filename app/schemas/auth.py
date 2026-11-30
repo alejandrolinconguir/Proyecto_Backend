@@ -1,5 +1,4 @@
 import re
-from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -61,8 +60,8 @@ class TokenResponseDTO(BaseModel):
 class UsuarioResponseDTO(BaseModel):
     """Representación pública de un usuario."""
 
-    id: Optional[int] = Field(None, alias="id_usuario")
-    id_usuario: Optional[int] = None
+    id: int | None = Field(None, alias="id_usuario")
+    id_usuario: int | None = None
     email: str
     activo: bool
     es_admin: bool
@@ -106,4 +105,4 @@ class MensajeResponseDTO(BaseModel):
     """Respuesta genérica informativa."""
 
     mensaje: str
-    detalles: Optional[dict] = None
+    detalles: dict | None = None

@@ -1,5 +1,3 @@
-from typing import Optional
-
 from sqlalchemy.orm import Session
 
 from app.core.errors import (
@@ -36,7 +34,7 @@ class CategoriaService:
     def listar_categorias_paginadas(
         self,
         db: Session,
-        estado: Optional[str] = None,
+        estado: str | None = None,
         ordenar_por: str = "id_categoria",
         direccion: str = "asc",
         pagina: int = 1,

@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import Optional
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -63,8 +62,6 @@ class VideojuegoCreate(VideojuegoBase):
     (todo videojuego nuevo empieza como 'Disponible').
     """
 
-    pass
-
 
 class VideojuegoUpdate(BaseModel):
     """DTO de entrada para actualizar un Videojuego (PUT/PATCH).
@@ -75,15 +72,15 @@ class VideojuegoUpdate(BaseModel):
     pasar por el service.
     """
 
-    titulo: Optional[str] = Field(None, min_length=2, max_length=100)
-    plataforma: Optional[str] = None
-    año_lanzamiento: Optional[int] = None
-    id_categoria: Optional[int] = Field(None, gt=0)
-    estado: Optional[str] = None
+    titulo: str | None = Field(None, min_length=2, max_length=100)
+    plataforma: str | None = None
+    año_lanzamiento: int | None = None
+    id_categoria: int | None = Field(None, gt=0)
+    estado: str | None = None
 
     @field_validator("plataforma")
     @classmethod
-    def validar_plataforma(cls, valor: Optional[str]) -> Optional[str]:
+    def validar_plataforma(cls, valor: str | None) -> str | None:
         if valor is None:
             return valor
         valor_normalizado = valor.strip().upper()
@@ -93,7 +90,7 @@ class VideojuegoUpdate(BaseModel):
 
     @field_validator("estado")
     @classmethod
-    def validar_estado(cls, valor: Optional[str]) -> Optional[str]:
+    def validar_estado(cls, valor: str | None) -> str | None:
         if valor is None:
             return valor
         if valor not in ESTADOS_VALIDOS:
@@ -102,7 +99,7 @@ class VideojuegoUpdate(BaseModel):
 
     @field_validator("año_lanzamiento")
     @classmethod
-    def validar_año(cls, valor: Optional[int]) -> Optional[int]:
+    def validar_año(cls, valor: int | None) -> int | None:
         if valor is None:
             return valor
         año_actual = datetime.now().year

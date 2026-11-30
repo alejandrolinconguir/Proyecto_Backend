@@ -1,5 +1,3 @@
-from typing import Optional
-
 from fastapi import Depends
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
@@ -29,7 +27,7 @@ def get_usuario_service(db: Session = Depends(get_db)) -> UsuarioService:
 
 
 def get_usuario_actual(
-    token: Optional[str] = Depends(oauth2_scheme),
+    token: str | None = Depends(oauth2_scheme),
     db: Session = Depends(get_db),
 ) -> Usuario:
     """

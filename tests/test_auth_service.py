@@ -107,7 +107,7 @@ class TestAuthService(unittest.TestCase):
 
     def test_07_deteccion_de_reuso_revoca_familia_completa(self):
         self.auth_service.registrar("reuso@retrogames.test", "ClaveValida123!")
-        _, refresh_token_1, usuario = self.auth_service.iniciar_sesion("reuso@retrogames.test", "ClaveValida123!")
+        _, refresh_token_1, _usuario = self.auth_service.iniciar_sesion("reuso@retrogames.test", "ClaveValida123!")
 
         # Rotación legítima
         _, refresh_token_2, _ = self.auth_service.renovar(refresh_token_1)
@@ -131,7 +131,7 @@ class TestAuthService(unittest.TestCase):
 
     def test_09_cerrar_todas_las_sesiones_invalida_access_tokens(self):
         self.auth_service.registrar("multisesion@retrogames.test", "ClaveValida123!")
-        access_token, refresh_token, usuario = self.auth_service.iniciar_sesion(
+        _access_token, refresh_token, usuario = self.auth_service.iniciar_sesion(
             "multisesion@retrogames.test", "ClaveValida123!"
         )
 

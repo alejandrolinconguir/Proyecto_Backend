@@ -1,5 +1,3 @@
-from typing import Optional
-
 from app.domain.refresh_token import RefreshToken
 from app.domain.token_recuperacion import TokenRecuperacion
 from app.infrastructure.models import RefreshTokenORM, TokenRecuperacionORM
@@ -7,7 +5,7 @@ from app.infrastructure.models import RefreshTokenORM, TokenRecuperacionORM
 
 class RefreshTokenMapper:
     @staticmethod
-    def a_dominio(orm: Optional[RefreshTokenORM]) -> Optional[RefreshToken]:
+    def a_dominio(orm: RefreshTokenORM | None) -> RefreshToken | None:
         if orm is None:
             return None
         return RefreshToken(
@@ -33,7 +31,7 @@ class RefreshTokenMapper:
 
 class TokenRecuperacionMapper:
     @staticmethod
-    def a_dominio(orm: Optional[TokenRecuperacionORM]) -> Optional[TokenRecuperacion]:
+    def a_dominio(orm: TokenRecuperacionORM | None) -> TokenRecuperacion | None:
         if orm is None:
             return None
         return TokenRecuperacion(

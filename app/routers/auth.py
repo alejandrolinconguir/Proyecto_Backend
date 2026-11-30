@@ -1,5 +1,3 @@
-from typing import Optional
-
 from fastapi import APIRouter, Cookie, Depends, Response, status
 
 from app.domain.usuario import Usuario
@@ -67,7 +65,7 @@ def login(
 )
 def refresh(
     response: Response,
-    refresh_token: Optional[str] = Cookie(None),
+    refresh_token: str | None = Cookie(None),
     auth_service: AuthService = Depends(get_auth_service),
 ):
     access_token, nuevo_refresh_token, _ = auth_service.renovar(refresh_token)
@@ -83,7 +81,7 @@ def refresh(
 )
 def logout(
     response: Response,
-    refresh_token: Optional[str] = Cookie(None),
+    refresh_token: str | None = Cookie(None),
     auth_service: AuthService = Depends(get_auth_service),
 ):
     auth_service.cerrar_sesion(refresh_token)

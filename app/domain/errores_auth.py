@@ -17,13 +17,13 @@ from app.core.errors import (
 
 __all__ = [
     "AppError",
-    "NoAutenticadoError",
+    "CorreoYaRegistradoError",
     "CredencialesInvalidasError",
     "CuentaBloqueadaError",
     "CuentaInactivaError",
+    "NoAutenticadoError",
     "PermisoDenegadoError",
-    "TokenInvalidoError",
     "TokenExpiradoError",
-    "CorreoYaRegistradoError",
+    "TokenInvalidoError",
     "TokenRecuperacionInvalidoError",
 ]

@@ -1,6 +1,5 @@
 import uuid
-from datetime import datetime, timedelta, timezone
-from typing import Optional, Tuple
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.orm import Session
 
@@ -58,14 +57,14 @@ class AuthService:
         self._db.commit()
         return creado
 
-    def iniciar_sesion(self, email: str, password: str) -> Tuple[str, str, Usuario]:
+    def iniciar_sesion(self, email: str, password: str) -> tuple[str, str, Usuario]:
         """
         Inicia sesión validando credenciales de forma resistente a ataques de temporización.
         Retorna (access_token, raw_refresh_token, usuario).
         """
         email_limpio = email.strip().lower()
         usuario = self._usuario_repo.obtener_por_email(email_limpio)
-        ahora = datetime.now(timezone.utc)
+        ahora = datetime.now(UTC)
 
         # 1. Mitigación de timing attack: si el usuario no existe, consumir CPU con hash ficticio
         if usuario is None:
@@ -99,9 +98,7 @@ class AuthService:
 
         return access_token, raw_refresh, usuario
 
-    def _emitir_par_tokens(
-        self, usuario: Usuario, ahora: datetime, familia_id: Optional[str] = None
-    ) -> Tuple[str, str]:
+    def _emitir_par_tokens(self, usuario: Usuario, ahora: datetime, familia_id: str | None = None) -> tuple[str, str]:
         access_token = jwt_service.emitir_access_token(
             usuario_id=usuario.id_usuario,
             email=usuario.email,
@@ -124,7 +121,7 @@ class AuthService:
 
         return access_token, raw_refresh
 
-    def renovar(self, refresh_token_opaco: str) -> Tuple[str, str, Usuario]:
+    def renovar(self, refresh_token_opaco: str) -> tuple[str, str, Usuario]:
         """
         Renovación de tokens con Rotación y Detección de Reúso (Familia de Tokens).
         Si se intenta reutilizar un token revocado, se revoca inmediatamente toda la familia
@@ -133,7 +130,7 @@ class AuthService:
         if not refresh_token_opaco:
             raise NoAutenticadoError("No se proporcionó token de renovación")
 
-        ahora = datetime.now(timezone.utc)
+        ahora = datetime.now(UTC)
         hash_enviado = hashear_token_opaco(refresh_token_opaco)
         token_almacenado = self._token_repo.obtener_por_hash(hash_enviado)
 
@@ -185,17 +182,17 @@ class AuthService:
         self._db.commit()
         return access_token, nuevo_raw_refresh, usuario
 
-    def cerrar_sesion(self, refresh_token_opaco: Optional[str]) -> None:
+    def cerrar_sesion(self, refresh_token_opaco: str | None) -> None:
         """Cierra la sesión actual revocando su refresh token."""
         if refresh_token_opaco:
-            ahora = datetime.now(timezone.utc)
+            ahora = datetime.now(UTC)
             hash_token = hashear_token_opaco(refresh_token_opaco)
             self._token_repo.revocar_por_hash(hash_token, ahora)
             self._db.commit()
 
     def cerrar_todas_las_sesiones(self, usuario_id: int) -> None:
         """Cierra todas las sesiones del usuario e incrementa token_version para anular access tokens."""
-        ahora = datetime.now(timezone.utc)
+        ahora = datetime.now(UTC)
         self._token_repo.revocar_todos_de_usuario(usuario_id, ahora)
         usuario = self._usuario_repo.obtener_por_id(usuario_id)
         if usuario:
@@ -203,14 +200,14 @@ class AuthService:
             self._usuario_repo.actualizar(usuario)
         self._db.commit()
 
-    def solicitar_recuperacion(self, email: str) -> Optional[str]:
+    def solicitar_recuperacion(self, email: str) -> str | None:
         """
         Genera un token de un solo uso para restablecer contraseña.
         Protegido contra enumeración de usuarios (no revela si el correo existe o no).
         """
         email_limpio = email.strip().lower()
         usuario = self._usuario_repo.obtener_por_email(email_limpio)
-        ahora = datetime.now(timezone.utc)
+        ahora = datetime.now(UTC)
 
         if usuario is None or not usuario.activo:
             password_hasher.consumir_tiempo_ficticio("ficticio_para_recuperacion")
@@ -232,7 +229,7 @@ class AuthService:
 
     def restablecer_password(self, token_opaco: str, nueva_password: str) -> None:
         """Restablece la contraseña utilizando el token recibido."""
-        ahora = datetime.now(timezone.utc)
+        ahora = datetime.now(UTC)
         hash_token = hashear_token_opaco(token_opaco)
         token_rec = self._token_repo.obtener_token_recuperacion_por_hash(hash_token)
 

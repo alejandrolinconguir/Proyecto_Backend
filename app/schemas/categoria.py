@@ -1,5 +1,3 @@
-from typing import Optional
-
 from pydantic import BaseModel, Field, field_validator
 
 ESTADOS_VALIDOS = {"Activa", "Inactiva"}
@@ -41,20 +39,18 @@ class CategoriaCreate(CategoriaBase):
     (toda categoría nueva empieza como 'Activa').
     """
 
-    pass
-
 
 class CategoriaUpdate(BaseModel):
     """DTO de entrada para actualizar una Categoria (PUT/PATCH)."""
 
-    nombre: Optional[str] = Field(None, min_length=2, max_length=50)
-    descripcion: Optional[str] = Field(None, min_length=5, max_length=200)
-    edad_minima: Optional[int] = Field(None, ge=0, le=18)
-    estado: Optional[str] = None
+    nombre: str | None = Field(None, min_length=2, max_length=50)
+    descripcion: str | None = Field(None, min_length=5, max_length=200)
+    edad_minima: int | None = Field(None, ge=0, le=18)
+    estado: str | None = None
 
     @field_validator("estado")
     @classmethod
-    def validar_estado(cls, valor: Optional[str]) -> Optional[str]:
+    def validar_estado(cls, valor: str | None) -> str | None:
         if valor is None:
             return valor
         if valor not in ESTADOS_VALIDOS:

@@ -1,11 +1,11 @@
-from typing import Any, Optional
+from typing import Any
 
 
 class AppError(Exception):
     status_code: int = 400
     code: str = "ERROR_GENERICO"
 
-    def __init__(self, message: str, details: Optional[list[Any]] = None):
+    def __init__(self, message: str, details: list[Any] | None = None):
         self.message = message
         self.details = details or []
         super().__init__(message)

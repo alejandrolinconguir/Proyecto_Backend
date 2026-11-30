@@ -1,5 +1,3 @@
-from typing import Optional
-
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -16,13 +14,13 @@ class UsuarioRepository:
     def __init__(self, db: Session):
         self._db = db
 
-    def obtener_por_email(self, email: str) -> Optional[Usuario]:
+    def obtener_por_email(self, email: str) -> Usuario | None:
         email_limpio = email.strip().lower()
         stmt = select(UsuarioORM).where(func.lower(UsuarioORM.email) == email_limpio)
         orm = self._db.scalars(stmt).first()
         return UsuarioMapper.a_dominio(orm)
 
-    def obtener_por_id(self, id_usuario: int) -> Optional[Usuario]:
+    def obtener_por_id(self, id_usuario: int) -> Usuario | None:
         orm = self._db.get(UsuarioORM, id_usuario)
         return UsuarioMapper.a_dominio(orm)
 
@@ -40,7 +38,7 @@ class UsuarioRepository:
             return UsuarioMapper.a_dominio(orm)
         return usuario
 
-    def listar(self, activo: Optional[bool] = None) -> list[Usuario]:
+    def listar(self, activo: bool | None = None) -> list[Usuario]:
         stmt = select(UsuarioORM)
         if activo is not None:
             stmt = stmt.where(UsuarioORM.activo == activo)

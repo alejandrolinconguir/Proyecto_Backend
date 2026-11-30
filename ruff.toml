@@ -1,6 +1,13 @@
 line-length = 120
-target-version = "py314"
-exclude = ["venv", "migrations"]
+target-version = "py311"
 
 [lint]
-select = ["E", "F", "I"]
+select = ["E", "F", "I", "UP", "B", "S"]
+ignore = [
+    "B008",  # FastAPI Depends() / Cookie() en valores por defecto de endpoints
+    "B904",  # Excepciones de dominio personalizadas lanzadas desde bloques except
+    "S101",  # Uso de assert en pytest
+    "S104",  # Binding 0.0.0.0 en Docker/servidor
+    "S105",  # Falso positivo en token_type="bearer" o strings de prueba
+    "S106",  # Falso positivo en argumentos token_type="bearer"
+]

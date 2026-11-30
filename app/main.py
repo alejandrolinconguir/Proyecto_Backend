@@ -1,7 +1,9 @@
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.error_handlers import registrar_manejadores_errores
 from app.infrastructure.database import SessionLocal
@@ -15,9 +17,8 @@ async def lifespan(app: FastAPI):
     try:
         with SessionLocal() as db:
             AuthService(db).asegurar_admin_inicial()
-    except Exception:
-        # Si la base de datos aún no tiene las tablas creadas (ej. antes de migrar), omitir
-        pass
+    except SQLAlchemyError as exc:
+        logging.warning("Omitiendo seed inicial de admin (BD aún sin migrar): %s", exc)
     yield
 
 

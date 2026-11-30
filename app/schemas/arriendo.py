@@ -1,5 +1,4 @@
 from datetime import date
-from typing import Optional
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -47,8 +46,6 @@ class ArriendoCreate(ArriendoBase):
     requiere revisar los datos guardados (lo hace el service).
     """
 
-    pass
-
 
 class ArriendoUpdate(BaseModel):
     """DTO de entrada para actualizar un Arriendo (PUT/PATCH).
@@ -57,12 +54,12 @@ class ArriendoUpdate(BaseModel):
     y/o fecha_devolucion real).
     """
 
-    fecha_devolucion: Optional[date] = None
-    estado: Optional[str] = None
+    fecha_devolucion: date | None = None
+    estado: str | None = None
 
     @field_validator("estado")
     @classmethod
-    def validar_estado(cls, valor: Optional[str]) -> Optional[str]:
+    def validar_estado(cls, valor: str | None) -> str | None:
         if valor is None:
             return valor
         if valor not in ESTADOS_VALIDOS:
