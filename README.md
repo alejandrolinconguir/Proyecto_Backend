@@ -1,3 +1,32 @@
+# RetroGames API ÔÇö Sistema de Arriendo de Videojuegos Cl├ísicos
+
+API REST desarrollada con **Python**, **FastAPI**, **SQLAlchemy** y **PostgreSQL** para la gesti├│n de arriendos de videojuegos, clientes y categor├¡as en el contexto de la asignatura *Desarrollo de Backend (ICINF1108)*.
+
+---
+
+## Integrantes y Responsabilidades
+
+| Integrante | ├ürea Principal | Responsabilidades |
+| :--- | :--- | :--- |
+| **Alejandro Linconguir** | Coordinaci├│n + Integraci├│n y Documentaci├│n | Coordinaci├│n del backlog, integraci├│n t├®cnica, README, diagramas y soporte en desarrollo. |
+| **Byron** | Dominio y Datos | Modelos ORM, esquema de BD PostgreSQL, migraciones con Alembic y seeders. |
+| **Vicente Barrientos** | API y L├│gica de Negocio | Routers, servicios, adaptaci├│n de repositorios a la BD y reglas de negocio. |
+| **Benjam├¡n Jara** | Calidad y Pruebas | Pruebas de endpoints, colecci├│n de Postman/HTTP, validaciones de errores y evidencias. |
+
+---
+
+## Arquitectura por Capas
+
+El proyecto est├í organizado en 4 capas seg├║n los requisitos t├®cnicos de la asignatura:
+
+1. **Presentation (`app/routers`, `app/schemas`)**: Recibe las peticiones HTTP, valida datos de entrada y salida mediante esquemas Pydantic y gestiona la inyecci├│n de dependencias.
+2. **Application (`app/services`)**: Contiene la l├│gica de negocio y coordina el flujo de los casos de uso entre la capa de presentaci├│n y la infraestructura.
+3. **Domain (`app/domain`)**: Define las entidades de negocio independientes del framework o del motor de base de datos.
+4. **Infrastructure (`app/infrastructure`)**: Maneja la conexi├│n a PostgreSQL, la configuraci├│n de SQLAlchemy, los modelos ORM (`models.py`), las migraciones (`migrations/`) y los seeders (`seed.py`).
+
+---
+
+
 :::writing{variant="document" id="63821"}
 ### 1. Configurar variables de entorno
 
