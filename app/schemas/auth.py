@@ -1,5 +1,6 @@
 import re
 from typing import Optional
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 PATRON_CORREO = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -7,6 +8,7 @@ PATRON_CORREO = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 class RegistroDTO(BaseModel):
     """Datos necesarios para registrar un nuevo usuario."""
+
     email: str = Field(
         ...,
         max_length=254,
@@ -39,6 +41,7 @@ class RegistroDTO(BaseModel):
 
 class LoginDTO(BaseModel):
     """Credenciales para iniciar sesión."""
+
     email: str = Field(..., description="Correo electrónico", examples=["admin@retrogames.test"])
     password: str = Field(..., description="Contraseña", examples=["Admin1234!"])
 
@@ -50,12 +53,14 @@ class LoginDTO(BaseModel):
 
 class TokenResponseDTO(BaseModel):
     """Respuesta con token de acceso JWT (el refresh token viaja en cookie HTTP-Only)."""
+
     access_token: str
     token_type: str = "bearer"
 
 
 class UsuarioResponseDTO(BaseModel):
     """Representación pública de un usuario."""
+
     id: Optional[int] = Field(None, alias="id_usuario")
     id_usuario: Optional[int] = None
     email: str
@@ -74,6 +79,7 @@ class UsuarioResponseDTO(BaseModel):
 
 class SolicitarRecuperacionDTO(BaseModel):
     """Solicitud de recuperación de contraseña."""
+
     email: str = Field(..., description="Correo asociado a la cuenta")
 
     @field_validator("email")
@@ -84,6 +90,7 @@ class SolicitarRecuperacionDTO(BaseModel):
 
 class RestablecerPasswordDTO(BaseModel):
     """Restablecimiento de contraseña mediante token uniuso."""
+
     token: str = Field(..., min_length=10, description="Token de recuperación recibido")
     nueva_password: str = Field(..., min_length=8, max_length=128, description="Nueva contraseña segura")
 
@@ -97,5 +104,6 @@ class RestablecerPasswordDTO(BaseModel):
 
 class MensajeResponseDTO(BaseModel):
     """Respuesta genérica informativa."""
+
     mensaje: str
     detalles: Optional[dict] = None

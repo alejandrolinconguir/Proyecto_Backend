@@ -1,22 +1,19 @@
 from typing import Optional
+
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.infrastructure.database import get_db
 from app.schemas.categoria import (
     CategoriaCreate,
-    CategoriaUpdate,
-    CategoriaResponse,
     CategoriaPaginadaResponse,
+    CategoriaResponse,
+    CategoriaUpdate,
 )
 from app.schemas.error import respuestas_error
 from app.services.categoria_service import categoria_service
 
-
-router = APIRouter(
-    prefix="/categorias",
-    tags=["Categorias"]
-)
+router = APIRouter(prefix="/categorias", tags=["Categorias"])
 
 
 @router.get(

@@ -9,6 +9,7 @@ class Usuario:
     Entidad de dominio Usuario (alineada a la arquitectura limpia y pautas del curso).
     Representa una cuenta de usuario con credenciales, roles y estado de seguridad.
     """
+
     email: str
     password_hash: str
     id_usuario: Optional[int] = None
@@ -48,7 +49,7 @@ class Usuario:
         self,
         ahora: Optional[datetime] = None,
         max_intentos: int = 5,
-        minutos_bloqueo: int = 15
+        minutos_bloqueo: int = 15,
     ) -> None:
         if ahora is None:
             ahora = datetime.now(timezone.utc)

@@ -1,8 +1,12 @@
 from typing import Optional
+
 from fastapi import APIRouter, Cookie, Depends, Response, status
 
 from app.domain.usuario import Usuario
-from app.infrastructure.security.cookies import borrar_cookie_refresh, poner_cookie_refresh
+from app.infrastructure.security.cookies import (
+    borrar_cookie_refresh,
+    poner_cookie_refresh,
+)
 from app.routers.dependencies import get_auth_service, get_usuario_actual
 from app.schemas.auth import (
     LoginDTO,

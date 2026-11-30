@@ -1,8 +1,8 @@
 from sqlalchemy.orm import Session
 
+from app.core.errors import ClienteCorreoDuplicadoError, ClienteNoEncontradoError
 from app.domain.cliente import Cliente
 from app.repositories import cliente_repository
-from app.core.errors import ClienteNoEncontradoError, ClienteCorreoDuplicadoError
 
 
 def obtener_clientes(db: Session) -> list[Cliente]:

@@ -1,16 +1,17 @@
 """
 Excepciones de dominio para el módulo de autenticación y autorización.
 """
+
 from app.core.errors import (
     AppError,
-    NoAutenticadoError,
+    CorreoYaRegistradoError,
     CredencialesInvalidasError,
     CuentaBloqueadaError,
     CuentaInactivaError,
+    NoAutenticadoError,
     PermisoDenegadoError,
-    TokenInvalidoError,
     TokenExpiradoError,
-    CorreoYaRegistradoError,
+    TokenInvalidoError,
     TokenRecuperacionInvalidoError,
 )
 

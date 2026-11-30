@@ -11,9 +11,9 @@ from app.repositories import cliente_repository, videojuego_repository
 from app.repositories.categoria_repository import categoria_repository
 from app.schemas.arriendo import ArriendoCreate, ArriendoUpdate
 from app.services.arriendo_service import (
-    arriendo_service,
     ClienteTieneArriendoActivoError,
     VideojuegoNoDisponibleError,
+    arriendo_service,
 )
 
 
@@ -81,7 +81,13 @@ class TestArriendoService(unittest.TestCase):
         self.transaccion.rollback()
         self.conexion.close()
 
-    def datos(self, cliente=None, juego=None, arriendo=date(2026, 9, 20), devolucion=date(2026, 9, 25)):
+    def datos(
+        self,
+        cliente=None,
+        juego=None,
+        arriendo=date(2026, 9, 20),
+        devolucion=date(2026, 9, 25),
+    ):
         cliente = cliente or self.cliente1
         juego = juego or self.juego1
         return ArriendoCreate(
@@ -104,13 +110,9 @@ class TestArriendoService(unittest.TestCase):
             arriendo_service.crear_arriendo(self.db, self.datos(cliente=self.cliente2))
 
     def test_cliente_no_puede_tener_dos_arriendos_activos(self):
-        arriendo_service.crear_arriendo(
-            self.db, self.datos(cliente=self.cliente1, juego=self.juego1)
-        )
+        arriendo_service.crear_arriendo(self.db, self.datos(cliente=self.cliente1, juego=self.juego1))
         with self.assertRaises(ClienteTieneArriendoActivoError):
-            arriendo_service.crear_arriendo(
-                self.db, self.datos(cliente=self.cliente1, juego=self.juego2)
-            )
+            arriendo_service.crear_arriendo(self.db, self.datos(cliente=self.cliente1, juego=self.juego2))
 
     def test_fecha_invalida_rechazada_por_schema(self):
         with self.assertRaises(ValueError):

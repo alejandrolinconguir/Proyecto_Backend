@@ -18,7 +18,6 @@ def cargar_datos():
     # La transacción guarda todo junto.
     # Si ocurre un error, se deshacen los cambios de esta carga.
     with SessionLocal.begin() as db:
-
         # Esta carga inicial se ejecuta solamente sobre tablas vacías.
         # Así no duplicamos registros ni modificamos datos existentes.
         modelos = (
@@ -29,15 +28,10 @@ def cargar_datos():
         )
 
         for modelo in modelos:
-            existente = db.execute(
-                select(modelo).limit(1)
-            ).first()
+            existente = db.execute(select(modelo).limit(1)).first()
 
             if existente is not None:
-                print(
-                    "La base ya contiene datos. "
-                    "No se realizó la carga inicial."
-                )
+                print("La base ya contiene datos. No se realizó la carga inicial.")
                 return
 
         # -------------------------
@@ -126,17 +120,19 @@ def cargar_datos():
 
         # PostgreSQL genera los identificadores.
         # SQLAlchemy guarda las relaciones usando esos identificadores.
-        db.add_all([
-            aventura,
-            carreras,
-            ana,
-            diego,
-            zelda,
-            minecraft,
-            mario_kart,
-            arriendo_devuelto,
-            arriendo_activo,
-        ])
+        db.add_all(
+            [
+                aventura,
+                carreras,
+                ana,
+                diego,
+                zelda,
+                minecraft,
+                mario_kart,
+                arriendo_devuelto,
+                arriendo_activo,
+            ]
+        )
 
     # Se muestra después de confirmar la transacción.
     print("Carga inicial completada correctamente.")
@@ -161,9 +157,7 @@ def cargar_usuarios():
         for email, password, es_admin in usuarios:
             email = email.strip().lower()
 
-            existente = db.execute(
-                select(UsuarioORM).where(UsuarioORM.email == email)
-            ).scalar_one_or_none()
+            existente = db.execute(select(UsuarioORM).where(UsuarioORM.email == email)).scalar_one_or_none()
 
             if existente is not None:
                 continue

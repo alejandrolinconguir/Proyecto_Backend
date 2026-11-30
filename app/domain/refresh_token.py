@@ -9,6 +9,7 @@ class RefreshToken:
     Entidad de dominio RefreshToken.
     Representa una sesión con rotación y detección de reúso (familia_id).
     """
+
     usuario_id: int
     token_hash: str
     familia_id: str
