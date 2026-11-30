@@ -18,10 +18,9 @@ jobs:
 
     env:
       KUBERO_URL: https://kubero.inf.uct.cl
-      # CAMBIAR: nombres reales de tu pipeline, fase y app en Kubero.
-      KUBERO_PIPELINE: CAMBIAR_PIPELINE
+      KUBERO_PIPELINE: proyectoretrogames
       KUBERO_PHASE: production
-      KUBERO_APP: CAMBIAR_APP
+      KUBERO_APP: retrogamesapp
       KUBERO_TOKEN: ${{ secrets.KUBERO_TOKEN }}
 
     steps:
@@ -30,6 +29,11 @@ jobs:
           if [[ "$KUBERO_PIPELINE" == CAMBIAR* || "$KUBERO_APP" == CAMBIAR* ]]; then
             echo "::warning::Deploy omitido: falta configurar KUBERO_PIPELINE y KUBERO_APP en deploy.yml"
             exit 0
+          fi
+
+          if [ -z "$KUBERO_TOKEN" ]; then
+            echo "Falta el secret KUBERO_TOKEN en GitHub (Settings > Secrets and variables > Actions)"
+            exit 1
           fi
 
           codigo=$(curl -s -o /dev/null -w "%{http_code}" -X GET \
